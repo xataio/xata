@@ -32,10 +32,6 @@ var (
 		Name:           "legacyPgVersions",
 		DefaultEnabled: false,
 	}
-	UseXatastor = openfeature.FeatureFlag{
-		Name:           "useXatastor",
-		DefaultEnabled: false,
-	}
 	// OrganizationViewerRole lets Viewer be granted and reported; without it a Viewer is reported as Editor.
 	OrganizationViewerRole = openfeature.FeatureFlag{
 		Name:           "organizationViewerRole",

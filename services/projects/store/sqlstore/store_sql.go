@@ -1294,19 +1294,6 @@ func (s *sqlProjectStore) CountActiveProjectBranches(ctx context.Context, projec
 	return count, nil
 }
 
-func (s *sqlProjectStore) CountOrganizationBranches(ctx context.Context, organizationID string) (int64, error) {
-	var count int64
-	err := s.sql.QueryRowContext(ctx,
-		`SELECT COUNT(b.id) FROM branches b
-		 INNER JOIN projects p ON b.project_id = p.id
-		 WHERE p.organization_id = $1`,
-		organizationID).Scan(&count)
-	if err != nil {
-		return 0, fmt.Errorf("count organization branches: %w", err)
-	}
-	return count, nil
-}
-
 func (s *sqlProjectStore) CountActiveOrgBranches(ctx context.Context, organizationID string) (int64, error) {
 	var count int64
 	err := s.sql.QueryRowContext(ctx,

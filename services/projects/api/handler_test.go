@@ -6107,7 +6107,6 @@ func TestHandler_GetOrganizationLimits(t *testing.T) {
 	tests := map[string]struct {
 		claims    token.Claims
 		overrides map[store.LimitKey]any
-		featFlags map[openfeature.FeatureFlag]bool
 		want      spec.OrganizationLimits
 	}{
 		"t1 returns tier defaults, no db lookup": {
@@ -6160,29 +6159,12 @@ func TestHandler_GetOrganizationLimits(t *testing.T) {
 				MaxStorageGBPerBranch:  store.TierDefaultInt(store.TierT2, store.LimitMaxStorageGBPerBranch, 0),
 			},
 		},
-		"t2 with xatastor flag uses xatastor defaults for branch counts": {
-			claims:    apitest.TestClaims,
-			overrides: map[store.LimitKey]any{},
-			featFlags: map[openfeature.FeatureFlag]bool{flags.UseXatastor: true},
-			want: spec.OrganizationLimits{
-				MaxProjects:            store.TierDefaultInt(store.TierT2, store.LimitMaxProjects, 0),
-				MaxProjectsPerHour:     store.TierDefaultInt(store.TierT2, store.LimitMaxProjectsPerHour, 0),
-				MaxBranchesPerProject:  store.XatastorMaxBranchesPerProject,
-				MaxBranchesPerOrg:      store.XatastorMaxBranchesPerOrg,
-				MaxInstancesPerBranch:  store.TierDefaultInt(store.TierT2, store.LimitMaxInstancesPerBranch, 0),
-				MinInstancesPerBranch:  store.TierDefaultInt(store.TierT2, store.LimitMinInstancesPerBranch, 0),
-				MaxBranchesPerHour:     store.XatastorMaxBranchesPerHour,
-				MaxDescriptionLength:   store.TierDefaultInt(store.TierT2, store.LimitMaxDescriptionLength, 0),
-				MaxAllowedInstanceType: store.TierDefaultInt(store.TierT2, store.LimitMaxAllowedInstanceType, 0),
-				MaxStorageGBPerBranch:  store.TierDefaultInt(store.TierT2, store.LimitMaxStorageGBPerBranch, 0),
-			},
-		},
 	}
 	for name, tc := range tests {
 		t.Run(name, func(t *testing.T) {
 			mockStore := mocks.NewProjectsStore(t)
 			mockImageProvider := postgresversionsmocks.NewImageProvider(t)
-			feat := openfeaturetest.NewClient(tc.featFlags)
+			feat := openfeaturetest.NewClient(nil)
 			sched := &scheduler.Scheduler{DefaultStrategy: &strategy.Random{}}
 			h := NewAPIHandler(feat, mockStore, nil, "", nil, sched, analyticsmocks.NewClient(t), nil, mockImageProvider, nil)
 			e := apitest.New(t).WithOpenAPISpec(projectsSpec).WithClaims(tc.claims)
@@ -6217,7 +6199,6 @@ func TestHandler_GetProjectLimits(t *testing.T) {
 	tests := map[string]struct {
 		claims    token.Claims
 		overrides map[store.LimitKey]any
-		featFlags map[openfeature.FeatureFlag]bool
 		want      spec.EffectiveProjectLimits
 	}{
 		"t1 returns tier defaults, no db lookup": {
@@ -6261,26 +6242,12 @@ func TestHandler_GetProjectLimits(t *testing.T) {
 				MaxStorageGBPerBranch:  store.TierDefaultInt(store.TierT2, store.LimitMaxStorageGBPerBranch, 0),
 			},
 		},
-		"t2 with xatastor flag uses xatastor defaults for branch counts": {
-			claims:    apitest.TestClaims,
-			overrides: map[store.LimitKey]any{},
-			featFlags: map[openfeature.FeatureFlag]bool{flags.UseXatastor: true},
-			want: spec.EffectiveProjectLimits{
-				MaxDescriptionLength:   store.TierDefaultInt(store.TierT2, store.LimitMaxDescriptionLength, 0),
-				MaxBranchesPerProject:  store.XatastorMaxBranchesPerProject,
-				MaxInstancesPerBranch:  store.TierDefaultInt(store.TierT2, store.LimitMaxInstancesPerBranch, 0),
-				MinInstancesPerBranch:  store.TierDefaultInt(store.TierT2, store.LimitMinInstancesPerBranch, 0),
-				MaxAllowedInstanceType: store.TierDefaultInt(store.TierT2, store.LimitMaxAllowedInstanceType, 0),
-				MaxBranchesPerHour:     store.XatastorMaxBranchesPerHour,
-				MaxStorageGBPerBranch:  store.TierDefaultInt(store.TierT2, store.LimitMaxStorageGBPerBranch, 0),
-			},
-		},
 	}
 	for name, tc := range tests {
 		t.Run(name, func(t *testing.T) {
 			mockStore := mocks.NewProjectsStore(t)
 			mockImageProvider := postgresversionsmocks.NewImageProvider(t)
-			feat := openfeaturetest.NewClient(tc.featFlags)
+			feat := openfeaturetest.NewClient(nil)
 			sched := &scheduler.Scheduler{DefaultStrategy: &strategy.Random{}}
 			h := NewAPIHandler(feat, mockStore, nil, "", nil, sched, analyticsmocks.NewClient(t), nil, mockImageProvider, nil)
 			e := apitest.New(t).WithOpenAPISpec(projectsSpec).WithClaims(tc.claims)

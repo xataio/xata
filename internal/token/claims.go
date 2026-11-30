@@ -33,13 +33,6 @@ type Organization struct {
 	Marketplace string    `json:"marketplace"`
 }
 
-func (o *Organization) IsNewOrganization() bool {
-	if o == nil || o.CreatedAt.IsZero() {
-		return false
-	}
-	return time.Since(o.CreatedAt) < 12*time.Hour
-}
-
 // UserID returns the UserID of the claim.
 // Returns an empty string if the claim is nil or no userID is set.
 func (c *Claims) UserID() string {

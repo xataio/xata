@@ -32,8 +32,7 @@ type ProjectsService struct {
 	// branches provisions and tears down branches/projects; set for the
 	// provisioning RPCs (CreateProject/CreateBranch/DeleteProject/...).
 	branches *branch.Service
-	// feat resolves the provisioning feature flags (cluster pool, xatastor,
-	// pgBackRest, branch-creation kill switch) server-side.
+	// feat resolves the branch-creation kill switch server-side
 	feat openfeature.Client
 
 	// nudger wakes the orgstatus worker after a desired-state write.

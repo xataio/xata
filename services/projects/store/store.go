@@ -11,20 +11,12 @@ import (
 )
 
 const (
-	MaxNewOrgBranches    = 10
 	DefaultRegion        = "us-east-1"
 	BackupTypeContinuous = "continuous"
 
 	// DefaultMaxDescriptionLength is the branch description limit for both tiers.
 	// A per-organization override can raise or lower the effective limit.
 	DefaultMaxDescriptionLength = 255
-
-	// XatastorMaxBranchesPerOrg is the MaxBranchesPerOrg default for T2 orgs with UseXatastor enabled (10× T2).
-	XatastorMaxBranchesPerOrg = 10000
-	// XatastorMaxBranchesPerProject is the MaxBranchesPerProject default for T2 orgs with UseXatastor enabled (10× T2).
-	XatastorMaxBranchesPerProject = 1000
-	// XatastorMaxBranchesPerHour is the MaxBranchesPerHour default for T2 orgs with UseXatastor enabled (10× T2).
-	XatastorMaxBranchesPerHour = 500
 )
 
 // UsageTier identifies the usage tier of an organization.
@@ -53,10 +45,10 @@ var tierDefaults = map[UsageTier]map[LimitKey]int{
 	TierT2: {
 		LimitMaxDescriptionLength:   DefaultMaxDescriptionLength,
 		LimitMaxBranchesPerProject:  1000,
-		LimitMaxBranchesPerOrg:      1000,
+		LimitMaxBranchesPerOrg:      10000,
 		LimitMaxInstancesPerBranch:  5,
 		LimitMinInstancesPerBranch:  1,
-		LimitMaxBranchesPerHour:     100,
+		LimitMaxBranchesPerHour:     500,
 		LimitMaxProjects:            100,
 		LimitMaxProjectsPerHour:     20,
 		LimitMaxAllowedInstanceType: 32000, // xata.8xlarge, the largest instance type
@@ -612,9 +604,6 @@ type ProjectsStore interface {
 
 	// ValidateHierarchy validates that the provided organization IDs, project IDs, and branch IDs form a valid hierarchy
 	ValidateHierarchy(ctx context.Context, organizationIds []string, projectIds []string, branchIds []string) error
-
-	// CountOrganizationBranches counts all branches ever created for an organization (including soft-deleted ones)
-	CountOrganizationBranches(ctx context.Context, organizationID string) (int64, error)
 
 	// CountActiveProjectBranches counts active (non-deleted) branches in a project.
 	CountActiveProjectBranches(ctx context.Context, projectID string) (int64, error)

@@ -99,7 +99,6 @@ func (s *Service) Provision(ctx context.Context, in CreateInput, payload *provis
 	payload.Description = in.Description
 	payload.BackupRetentionPeriod = BackupRetentionDays(in.Backup)
 	payload.BackupConfig = ClustersBackupConfig(in.Backup, payload.BackupsEnabled)
-	payload.Flags = in.Flags
 	payload.UsageTier = in.UsageTier
 	payload.Limits = in.OrgLimits.StoreLimits()
 

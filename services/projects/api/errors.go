@@ -299,15 +299,3 @@ func (e ErrorBranchConflict) Error() string {
 func (e ErrorBranchConflict) StatusCode() int {
 	return http.StatusConflict
 }
-
-type ErrorNewOrgBranchLimitExceeded struct {
-	OrganizationID string
-}
-
-func (e ErrorNewOrgBranchLimitExceeded) Error() string {
-	return fmt.Sprintf("Organization with ID [%s] has reached the branch limit for new organizations", e.OrganizationID)
-}
-
-func (e ErrorNewOrgBranchLimitExceeded) StatusCode() int {
-	return http.StatusForbidden
-}

@@ -253,13 +253,13 @@ func (c *ClustersService) CreatePostgresCluster(ctx context.Context, req *cluste
 		}
 	}
 
-	// Pick the default storage class. If the org has the UseXatastor flag set
-	// and the cell has xatastor deployed, root clusters provision on xatastor.
-	// Child branches always inherit from the parent (handled by
-	// WithOverridesFromParent below) so we only apply the override for roots.
+	// Pick the default storage class. If the cell has xatastor deployed, root
+	// clusters provision on xatastor. Child branches always inherit from the
+	// parent (handled by WithOverridesFromParent below) so we only apply the
+	// override for roots.
 	storageClass := c.config.ClustersStorageClass
 	volumeSnapshotClass := c.config.ClustersVolumeSnapshotClass
-	if req.GetUseXatastor() && c.config.XatastorEnabled && parent == nil {
+	if c.config.XatastorEnabled && parent == nil {
 		storageClass = "xatastor"
 		volumeSnapshotClass = "xatastor"
 		log.Ctx(ctx).Info().Str("branchID", req.GetId()).Msg("using xatastor storage class for root cluster")

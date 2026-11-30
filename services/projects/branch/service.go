@@ -90,7 +90,6 @@ type CreateInput struct {
 	Marketplace    string
 	UsageTier      string
 	OrgLimits      provisioner.OrgLimits
-	Flags          provisioner.FlagsConfig
 	Description    *string
 	Backup         *BackupConfiguration
 	ScaleToZero    *ScaleToZero

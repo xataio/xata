@@ -120,34 +120,14 @@ func TestCreateBranch(t *testing.T) {
 				})).Return(&clustersv1.CreatePostgresClusterResponse{}, nil).Once()
 			},
 		},
-		"UseXatastor flag is forwarded for main branch": {
-			payload: func() *ClusterServicePayload {
-				p := basePayload()
-				p.Flags.UseXatastor = true
-				return p
-			},
-			branch: mainBranch,
+		"use_xatastor is set for main branch": {
+			payload: basePayload,
+			branch:  mainBranch,
 			setupMocks: func(mockStore *storemocks.ProjectsStore, mockClusters *protomocks.ClustersServiceClient) {
 				mockStore.EXPECT().GetProject(mock.Anything, orgID, projectID).Return(project, nil).Once()
 				mockCreateBranch(mockStore, mainBranch, project)
 				mockClusters.EXPECT().CreatePostgresCluster(mock.Anything, mock.MatchedBy(func(req *clustersv1.CreatePostgresClusterRequest) bool {
 					return req.UseXatastor != nil && *req.UseXatastor
-				})).Return(&clustersv1.CreatePostgresClusterResponse{}, nil).Once()
-			},
-		},
-		"UseXatastor flag is not set for child branch": {
-			payload: func() *ClusterServicePayload {
-				p := basePayload()
-				p.ParentID = &parentID
-				p.Flags.UseXatastor = true
-				return p
-			},
-			branch: childBranch,
-			setupMocks: func(mockStore *storemocks.ProjectsStore, mockClusters *protomocks.ClustersServiceClient) {
-				mockStore.EXPECT().GetProject(mock.Anything, orgID, projectID).Return(project, nil).Once()
-				mockCreateBranch(mockStore, childBranch, project)
-				mockClusters.EXPECT().CreatePostgresCluster(mock.Anything, mock.MatchedBy(func(req *clustersv1.CreatePostgresClusterRequest) bool {
-					return req.UseXatastor == nil
 				})).Return(&clustersv1.CreatePostgresClusterResponse{}, nil).Once()
 			},
 		},
@@ -515,7 +495,6 @@ func TestResolveOrgLimits(t *testing.T) {
 
 	tests := map[string]struct {
 		usageTier  string
-		flags      FlagsConfig
 		overrides  map[store.LimitKey]any
 		setupMocks func(*storemocks.ProjectsStore)
 		want       OrgLimits
@@ -535,26 +514,6 @@ func TestResolveOrgLimits(t *testing.T) {
 			},
 			want: t2Defaults,
 		},
-		"t2 with xatastor overrides branch-count defaults": {
-			usageTier: "t2",
-			flags:     FlagsConfig{UseXatastor: true},
-			setupMocks: func(s *storemocks.ProjectsStore) {
-				s.EXPECT().GetOrgLimits(mock.Anything, orgID, projectID).Return(map[store.LimitKey]any{}, nil).Once()
-			},
-			want: func() OrgLimits {
-				l := t2Defaults
-				l.MaxBranchesPerOrg = store.XatastorMaxBranchesPerOrg
-				l.MaxBranchesPerProject = store.XatastorMaxBranchesPerProject
-				l.MaxBranchesPerHour = store.XatastorMaxBranchesPerHour
-				return l
-			}(),
-		},
-		"t1 with xatastor does not override branch-count defaults": {
-			usageTier:  "t1",
-			flags:      FlagsConfig{UseXatastor: true},
-			setupMocks: func(s *storemocks.ProjectsStore) {},
-			want:       t1Defaults,
-		},
 		"DB override wins over tier default": {
 			usageTier: "t2",
 			setupMocks: func(s *storemocks.ProjectsStore) {
@@ -567,22 +526,6 @@ func TestResolveOrgLimits(t *testing.T) {
 				l := t2Defaults
 				l.MaxBranchesPerProject = 999
 				l.MaxDescriptionLength = 200
-				return l
-			}(),
-		},
-		"DB override wins over xatastor default": {
-			usageTier: "t2",
-			flags:     FlagsConfig{UseXatastor: true},
-			setupMocks: func(s *storemocks.ProjectsStore) {
-				s.EXPECT().GetOrgLimits(mock.Anything, orgID, projectID).Return(map[store.LimitKey]any{
-					store.LimitMaxBranchesPerOrg: json.Number("5000"),
-				}, nil).Once()
-			},
-			want: func() OrgLimits {
-				l := t2Defaults
-				l.MaxBranchesPerOrg = 5000
-				l.MaxBranchesPerProject = store.XatastorMaxBranchesPerProject
-				l.MaxBranchesPerHour = store.XatastorMaxBranchesPerHour
 				return l
 			}(),
 		},
@@ -605,7 +548,7 @@ func TestResolveOrgLimits(t *testing.T) {
 			mockStore := storemocks.NewProjectsStore(t)
 			tt.setupMocks(mockStore)
 
-			got, err := ResolveOrgLimits(context.Background(), mockStore, tt.usageTier, orgID, projectID, tt.flags)
+			got, err := ResolveOrgLimits(context.Background(), mockStore, tt.usageTier, orgID, projectID)
 
 			if tt.wantErr != "" {
 				require.ErrorContains(t, err, tt.wantErr)

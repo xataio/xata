@@ -707,28 +707,12 @@ func (s *handler) CreateBranch(c echo.Context, organizationID spec.OrganizationI
 		}
 
 		ctx := c.Request().Context()
-		useXatastor := s.feat.BoolValue(ctx, flags.UseXatastor)
 
 		claims := api.GetUserClaims(c)
 		marketplace := claims.Organizations[organizationID].Marketplace
-		featureFlags := provisioner.FlagsConfig{
-			UseXatastor: useXatastor,
-		}
-		orgLimits, err := provisioner.ResolveOrgLimits(ctx, s.store, claims.Organizations[organizationID].UsageTier, organizationID, projectID, featureFlags)
+		orgLimits, err := provisioner.ResolveOrgLimits(ctx, s.store, claims.Organizations[organizationID].UsageTier, organizationID, projectID)
 		if err != nil {
 			return err
-		}
-
-		if claims != nil && !useXatastor {
-			if org, ok := claims.Organizations[string(organizationID)]; ok && org.IsNewOrganization() {
-				count, err := s.store.CountOrganizationBranches(ctx, string(organizationID))
-				if err != nil {
-					return fmt.Errorf("count organization branches: %w", err)
-				}
-				if count >= store.MaxNewOrgBranches {
-					return ErrorNewOrgBranchLimitExceeded{OrganizationID: string(organizationID)}
-				}
-			}
 		}
 
 		var body spec.CreateBranchJSONRequestBody
@@ -763,7 +747,6 @@ func (s *handler) CreateBranch(c echo.Context, organizationID spec.OrganizationI
 			Marketplace:    marketplace,
 			UsageTier:      claims.Organizations[organizationID].UsageTier,
 			OrgLimits:      orgLimits,
-			Flags:          featureFlags,
 			Description:    body.Description,
 			Backup:         toBranchBackup(body.BackupConfiguration),
 			ScaleToZero:    toBranchScaleToZero(body.ScaleToZero),
@@ -1087,9 +1070,7 @@ func (s *handler) UpdateBranch(c echo.Context, organizationID spec.OrganizationI
 		}
 
 		claims := api.GetUserClaims(c)
-		orgLimits, err := provisioner.ResolveOrgLimits(c.Request().Context(), s.store, claims.Organizations[organizationID].UsageTier, organizationID, projectID, provisioner.FlagsConfig{
-			UseXatastor: s.feat.BoolValue(c.Request().Context(), flags.UseXatastor),
-		})
+		orgLimits, err := provisioner.ResolveOrgLimits(c.Request().Context(), s.store, claims.Organizations[organizationID].UsageTier, organizationID, projectID)
 		if err != nil {
 			return err
 		}
@@ -1496,9 +1477,7 @@ func (s *handler) GetProjectLimits(c echo.Context, organizationID spec.Organizat
 		return s.withProject(c, organizationID, projectID, func(_ *store.Project) error {
 			ctx := c.Request().Context()
 			claims := api.GetUserClaims(c)
-			limits, err := provisioner.ResolveOrgLimits(ctx, s.store, claims.Organizations[organizationID].UsageTier, organizationID, projectID, provisioner.FlagsConfig{
-				UseXatastor: s.feat.BoolValue(ctx, flags.UseXatastor),
-			})
+			limits, err := provisioner.ResolveOrgLimits(ctx, s.store, claims.Organizations[organizationID].UsageTier, organizationID, projectID)
 			if err != nil {
 				return err
 			}
@@ -1522,9 +1501,7 @@ func (s *handler) GetProjectLimits(c echo.Context, organizationID spec.Organizat
 func (s *handler) GetOrganizationLimits(c echo.Context, organizationID spec.OrganizationID) error {
 	return s.withOrganizationAccess(c, organizationID, All, func() error {
 		claims := api.GetUserClaims(c)
-		limits, err := provisioner.ResolveOrgLimits(c.Request().Context(), s.store, claims.Organizations[organizationID].UsageTier, organizationID, "", provisioner.FlagsConfig{
-			UseXatastor: s.feat.BoolValue(c.Request().Context(), flags.UseXatastor),
-		})
+		limits, err := provisioner.ResolveOrgLimits(c.Request().Context(), s.store, claims.Organizations[organizationID].UsageTier, organizationID, "")
 		if err != nil {
 			return err
 		}
@@ -1678,10 +1655,7 @@ func (s *handler) RestoreFromBackup(c echo.Context, organizationID spec.Organiza
 
 		claims := api.GetUserClaims(c)
 		marketplace := claims.Organizations[organizationID].Marketplace
-		useXatastor := s.feat.BoolValue(ctx, flags.UseXatastor)
-		orgLimits, err := provisioner.ResolveOrgLimits(ctx, s.store, claims.Organizations[organizationID].UsageTier, organizationID, projectID, provisioner.FlagsConfig{
-			UseXatastor: useXatastor,
-		})
+		orgLimits, err := provisioner.ResolveOrgLimits(ctx, s.store, claims.Organizations[organizationID].UsageTier, organizationID, projectID)
 		if err != nil {
 			return err
 		}

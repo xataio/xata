@@ -16,10 +16,6 @@ import (
 	"google.golang.org/grpc/status"
 )
 
-type FlagsConfig struct {
-	UseXatastor bool
-}
-
 type OrgLimits struct {
 	MaxProjects            int
 	MaxProjectsPerHour     int
@@ -43,9 +39,9 @@ func (l OrgLimits) StoreLimits() *store.OrgLimits {
 }
 
 // ResolveOrgLimits returns the effective limits for an organization by combining
-// tier defaults, flag-based adjustments, and per-org DB overrides.
+// tier defaults and per-org DB overrides.
 // T1 orgs skip the DB lookup.
-func ResolveOrgLimits(ctx context.Context, s store.ProjectsStore, usageTier, organizationID, projectID string, flags FlagsConfig) (OrgLimits, error) {
+func ResolveOrgLimits(ctx context.Context, s store.ProjectsStore, usageTier, organizationID, projectID string) (OrgLimits, error) {
 	tier := parseTier(ctx, usageTier)
 	def := func(key store.LimitKey) int { return store.TierDefaultInt(tier, key, 0) }
 
@@ -58,15 +54,6 @@ func ResolveOrgLimits(ctx context.Context, s store.ProjectsStore, usageTier, org
 		}
 	}
 
-	maxBranchesPerOrg := def(store.LimitMaxBranchesPerOrg)
-	maxBranchesPerProject := def(store.LimitMaxBranchesPerProject)
-	maxBranchesPerHour := def(store.LimitMaxBranchesPerHour)
-	if flags.UseXatastor && tier != store.TierT1 {
-		maxBranchesPerOrg = store.XatastorMaxBranchesPerOrg
-		maxBranchesPerProject = store.XatastorMaxBranchesPerProject
-		maxBranchesPerHour = store.XatastorMaxBranchesPerHour
-	}
-
 	resolve := func(key store.LimitKey, fallback int) int {
 		return store.ResolveIntLimit(overrides, key, fallback)
 	}
@@ -74,9 +61,9 @@ func ResolveOrgLimits(ctx context.Context, s store.ProjectsStore, usageTier, org
 	return OrgLimits{
 		MaxProjects:            resolve(store.LimitMaxProjects, def(store.LimitMaxProjects)),
 		MaxProjectsPerHour:     resolve(store.LimitMaxProjectsPerHour, def(store.LimitMaxProjectsPerHour)),
-		MaxBranchesPerProject:  resolve(store.LimitMaxBranchesPerProject, maxBranchesPerProject),
-		MaxBranchesPerOrg:      resolve(store.LimitMaxBranchesPerOrg, maxBranchesPerOrg),
-		MaxBranchesPerHour:     resolve(store.LimitMaxBranchesPerHour, maxBranchesPerHour),
+		MaxBranchesPerProject:  resolve(store.LimitMaxBranchesPerProject, def(store.LimitMaxBranchesPerProject)),
+		MaxBranchesPerOrg:      resolve(store.LimitMaxBranchesPerOrg, def(store.LimitMaxBranchesPerOrg)),
+		MaxBranchesPerHour:     resolve(store.LimitMaxBranchesPerHour, def(store.LimitMaxBranchesPerHour)),
 		MaxInstancesPerBranch:  resolve(store.LimitMaxInstancesPerBranch, def(store.LimitMaxInstancesPerBranch)),
 		MinInstancesPerBranch:  resolve(store.LimitMinInstancesPerBranch, def(store.LimitMinInstancesPerBranch)),
 		MaxDescriptionLength:   resolve(store.LimitMaxDescriptionLength, def(store.LimitMaxDescriptionLength)),
@@ -102,7 +89,6 @@ type ClusterServicePayload struct {
 	BackupsEnabled        bool
 	BackupRetentionPeriod int
 	BackupConfig          *clustersv1.BackupConfiguration
-	Flags                 FlagsConfig
 	UsageTier             string
 	Limits                *store.OrgLimits
 	// ProjectLockHeld tells the store the caller already holds the project lock,
@@ -183,10 +169,9 @@ func (p *BranchProvisioner) CreateBranch(ctx context.Context, projectID, organiz
 			}
 		}
 
+		// Clusters services that still read use_xatastor need it set on root branches
 		if branch.ParentID == nil {
-			if payload.Flags.UseXatastor {
-				request.UseXatastor = new(true)
-			}
+			request.UseXatastor = new(true)
 		}
 
 		if _, err := client.CreatePostgresCluster(ctx, &request); err != nil {

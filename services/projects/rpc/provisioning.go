@@ -32,8 +32,8 @@ func (p *ProjectsService) CreateProject(ctx context.Context, req *projectsv1.Cre
 }
 
 // CreateBranch provisions a branch and returns its id and connection string. The
-// provisioning feature flags, org limits and the branch-creation kill switch are
-// resolved here so callers only supply the branch spec.
+// org limits and the branch-creation kill switch are resolved here so callers
+// only supply the branch spec.
 func (p *ProjectsService) CreateBranch(ctx context.Context, req *projectsv1.CreateBranchRequest) (*projectsv1.CreateBranchResponse, error) {
 	if p.branches == nil {
 		return nil, status.Error(codes.Unimplemented, "branch provisioning is not configured")
@@ -53,12 +53,7 @@ func (p *ProjectsService) CreateBranch(ctx context.Context, req *projectsv1.Crea
 		return nil, err
 	}
 
-	branchFlags := provisioner.FlagsConfig{}
-	if p.feat != nil {
-		branchFlags.UseXatastor = p.feat.BoolValue(ctx, flags.UseXatastor)
-	}
-
-	limits, err := provisioner.ResolveOrgLimits(ctx, p.store, req.GetUsageTier(), req.GetOrganizationId(), req.GetProjectId(), branchFlags)
+	limits, err := provisioner.ResolveOrgLimits(ctx, p.store, req.GetUsageTier(), req.GetOrganizationId(), req.GetProjectId())
 	if err != nil {
 		return nil, provisioningError("resolve org limits", err)
 	}
@@ -71,7 +66,6 @@ func (p *ProjectsService) CreateBranch(ctx context.Context, req *projectsv1.Crea
 		Marketplace:    req.GetMarketplace(),
 		UsageTier:      req.GetUsageTier(),
 		OrgLimits:      limits,
-		Flags:          branchFlags,
 		ScaleToZero:    scaleToZeroFromProto(req.GetScaleToZero()),
 	}
 	payload, err := p.branches.BuildPayload(ctx, in)
@@ -128,8 +122,7 @@ func (p *ProjectsService) GetBranchConnectionString(ctx context.Context, req *pr
 // gRPC server has none, so it is built from the request. The org is used as both
 // the distinct id (the PostHog provider rejects an empty one, which would make
 // every flag error out and fall back to its default) and the targeting group, so
-// org-targeted flags — xatastor, the kill switch — evaluate as
-// they do on the REST path.
+// org-targeted flags, like the kill switch, evaluate as they do on the REST path.
 func withFlagContext(ctx context.Context, organizationID string) context.Context {
 	return ofsdk.WithTransactionContext(ctx, ofsdk.NewEvaluationContext(
 		organizationID,

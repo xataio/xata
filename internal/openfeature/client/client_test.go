@@ -15,18 +15,18 @@ func TestBoolValueOverrides(t *testing.T) {
 		want bool
 	}{
 		"enabled by override": {
-			env:  "useXatastor:true",
-			flag: FeatureFlag{Name: "useXatastor", DefaultEnabled: false},
+			env:  "exampleFlag:true",
+			flag: FeatureFlag{Name: "exampleFlag", DefaultEnabled: false},
 			want: true,
 		},
 		"disabled by override": {
-			env:  "useXatastor:true,organizationCreation:false",
+			env:  "exampleFlag:true,organizationCreation:false",
 			flag: FeatureFlag{Name: "organizationCreation", DefaultEnabled: true},
 			want: false,
 		},
 		"not overridden": {
-			env:  "useXatastor:true",
-			flag: FeatureFlag{Name: "useClusterPool", DefaultEnabled: false},
+			env:  "exampleFlag:true",
+			flag: FeatureFlag{Name: "otherFlag", DefaultEnabled: false},
 			want: false,
 		},
 		"unset": {
@@ -49,7 +49,7 @@ func TestBoolValueOverrides(t *testing.T) {
 }
 
 func TestNewClientInvalidOverrides(t *testing.T) {
-	t.Setenv("XATA_FEATURE_FLAGS", "useXatastor:yes")
+	t.Setenv("XATA_FEATURE_FLAGS", "exampleFlag:yes")
 
 	_, err := NewClient("test", openfeature.NoopProvider{})
 	require.ErrorContains(t, err, "read feature flags config")
