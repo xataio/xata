@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"syscall"
+	"time"
 
 	"xata/internal/o11y"
 
@@ -19,6 +20,11 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/envtest"
 	metricsserver "sigs.k8s.io/controller-runtime/pkg/metrics/server"
 )
+
+// crdCreateDelay is how long after a CRD is established the API server still
+// delays creates of its custom resources. Each create in that window sleeps
+// for two seconds, see https://github.com/kubernetes/kubernetes/pull/99199.
+const crdCreateDelay = 2 * time.Second
 
 // Options configures the envtest environment.
 type Options struct {
@@ -92,6 +98,7 @@ func Setup(opts Options) *Env {
 	if err != nil {
 		log.Fatalf("start test environment: %v", err)
 	}
+	crdsInstalled := time.Now()
 
 	// Create a controller manager
 	mgr, err := ctrl.NewManager(cfg, ctrl.Options{
@@ -142,6 +149,12 @@ func Setup(opts Options) *Env {
 	if !mgr.GetCache().WaitForCacheSync(ctx) {
 		log.Fatal("sync cache")
 	}
+
+	// Hold the tests back until the API server no longer delays creates. The
+	// wait also gives the controllers time to attach their event sources and
+	// start their workers: objects created before that are queued at low
+	// priority and can starve behind later events.
+	time.Sleep(time.Until(crdsInstalled.Add(crdCreateDelay)))
 
 	return &Env{
 		Client:  k8sClient,
