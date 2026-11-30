@@ -120,17 +120,6 @@ func TestCreateBranch(t *testing.T) {
 				})).Return(&clustersv1.CreatePostgresClusterResponse{}, nil).Once()
 			},
 		},
-		"use_xatastor is set for main branch": {
-			payload: basePayload,
-			branch:  mainBranch,
-			setupMocks: func(mockStore *storemocks.ProjectsStore, mockClusters *protomocks.ClustersServiceClient) {
-				mockStore.EXPECT().GetProject(mock.Anything, orgID, projectID).Return(project, nil).Once()
-				mockCreateBranch(mockStore, mainBranch, project)
-				mockClusters.EXPECT().CreatePostgresCluster(mock.Anything, mock.MatchedBy(func(req *clustersv1.CreatePostgresClusterRequest) bool {
-					return req.UseXatastor != nil && *req.UseXatastor
-				})).Return(&clustersv1.CreatePostgresClusterResponse{}, nil).Once()
-			},
-		},
 		"IP filtering is applied from the project read under the lock": {
 			payload: basePayload,
 			branch:  mainBranch,

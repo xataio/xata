@@ -67,9 +67,10 @@ message CreatePostgresClusterRequest {
   // use_pool: root branches always try to adopt a cluster from a matching pool
   reserved 10;
   reserved "use_pool";
-  // whether to use the xatastor StorageClass for the root cluster (no-op if
-  // xatastor is not enabled in the cell)
-  optional bool use_xatastor = 11;
+  // use_xatastor: root clusters use the xatastor StorageClass when it is
+  // enabled in the cell
+  reserved 11;
+  reserved "use_xatastor";
   // identifies retries of the same internal create operation
   string idempotency_key = 12;
 }

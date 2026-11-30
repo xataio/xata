@@ -560,33 +560,20 @@ func TestCreatePostgresCluster(t *testing.T) {
 			},
 		},
 		{
-			name:            "use_xatastor with cell enabled - root cluster uses xatastor",
+			name:            "xatastor enabled in cell - root cluster uses xatastor",
 			xatastorEnabled: true,
-			requestFn: func(r *clustersv1.CreatePostgresClusterRequest) {
-				r.UseXatastor = new(true)
-			},
 			expectedBranchFn: func(b *v1alpha1.Branch) {
 				b.Spec.ClusterSpec.Storage.StorageClass = new("xatastor")
 				b.Spec.ClusterSpec.Storage.VolumeSnapshotClass = new("xatastor")
 			},
 		},
 		{
-			name:            "use_xatastor with cell disabled - silent fallback to default",
-			xatastorEnabled: false,
-			requestFn: func(r *clustersv1.CreatePostgresClusterRequest) {
-				r.UseXatastor = new(true)
-			},
-		},
-		{
-			name:            "use_xatastor with matching xatastor pool - adopts pool cluster",
+			name:            "xatastor enabled in cell with matching xatastor pool - adopts pool cluster",
 			xatastorEnabled: true,
 			extraObjects: []client.Object{
 				poolForTest("xatastor", testImage, "2", "3996Mi"),
 				poolClusterForTest(),
 				poolClusterAppSecretForTest("pool-password"),
-			},
-			requestFn: func(r *clustersv1.CreatePostgresClusterRequest) {
-				r.UseXatastor = new(true)
 			},
 			expectedBranchFn: func(b *v1alpha1.Branch) {
 				b.Spec.ClusterSpec.Storage.StorageClass = new("xatastor")
@@ -596,14 +583,11 @@ func TestCreatePostgresCluster(t *testing.T) {
 			},
 		},
 		{
-			name:            "use_xatastor with no xatastor pool - falls back to normal xatastor creation",
+			name:            "xatastor enabled in cell with no xatastor pool - falls back to normal xatastor creation",
 			xatastorEnabled: true,
 			extraObjects: []client.Object{
 				poolForTest("default-storage-class", testImage, "2", "3996Mi"),
 				poolClusterForTest(),
-			},
-			requestFn: func(r *clustersv1.CreatePostgresClusterRequest) {
-				r.UseXatastor = new(true)
 			},
 			expectedBranchFn: func(b *v1alpha1.Branch) {
 				b.Spec.ClusterSpec.Storage.StorageClass = new("xatastor")
@@ -611,7 +595,7 @@ func TestCreatePostgresCluster(t *testing.T) {
 			},
 		},
 		{
-			name: "use_xatastor with child branch - inherits parent storage class",
+			name: "xatastor enabled in cell with child branch - inherits parent storage class",
 			parentBranch: parentBranch(
 				withStorageClass("some-other-storage-class"),
 				withVolumeSnapshotClass("some-other-snapshot-class"),
@@ -625,7 +609,6 @@ func TestCreatePostgresCluster(t *testing.T) {
 						ClusterId: "gmnfj6042d3qd09dcc8a7le0eo",
 					},
 				}
-				r.UseXatastor = new(true)
 			},
 			expectedBranchFn: func(b *v1alpha1.Branch) {
 				b.Spec.Restore = &v1alpha1.RestoreSpec{
@@ -658,7 +641,6 @@ func TestCreatePostgresCluster(t *testing.T) {
 			xatastorEnabled: true,
 			serviceOpts:     []testServiceOption{withStorageQoSClasses(true)},
 			requestFn: func(r *clustersv1.CreatePostgresClusterRequest) {
-				r.UseXatastor = new(true)
 				r.Configuration.StorageQosClass = new(storageqos.ClassMicro)
 			},
 			expectedBranchFn: func(b *v1alpha1.Branch) {
@@ -672,7 +654,6 @@ func TestCreatePostgresCluster(t *testing.T) {
 			xatastorEnabled: true,
 			serviceOpts:     []testServiceOption{withStorageQoSClasses(false)},
 			requestFn: func(r *clustersv1.CreatePostgresClusterRequest) {
-				r.UseXatastor = new(true)
 				r.Configuration.StorageQosClass = new(storageqos.ClassMicro)
 			},
 			expectedBranchFn: func(b *v1alpha1.Branch) {
@@ -684,7 +665,6 @@ func TestCreatePostgresCluster(t *testing.T) {
 			name:        "storage QoS class - ignored on a storage class without VolumeAttributesClasses",
 			serviceOpts: []testServiceOption{withStorageQoSClasses(true)},
 			requestFn: func(r *clustersv1.CreatePostgresClusterRequest) {
-				r.UseXatastor = new(false)
 				r.Configuration.StorageQosClass = new(storageqos.ClassMicro)
 			},
 			expectedBranchFn: func(b *v1alpha1.Branch) {

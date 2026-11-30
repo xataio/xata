@@ -169,11 +169,6 @@ func (p *BranchProvisioner) CreateBranch(ctx context.Context, projectID, organiz
 			}
 		}
 
-		// Clusters services that still read use_xatastor need it set on root branches
-		if branch.ParentID == nil {
-			request.UseXatastor = new(true)
-		}
-
 		if _, err := client.CreatePostgresCluster(ctx, &request); err != nil {
 			return err
 		}
