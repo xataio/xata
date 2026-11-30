@@ -1,14 +1,14 @@
 # PostgreSQL extensions available in each image offering
 # This file is automatically updated by a sync workflow from the postgres-images repo
 
-last_updated: "2026-11-22T15:42:09Z"
+last_updated: "2026-11-30T14:11:37Z"
 updated_by: workflow
 offerings:
   analytics:
     "17":
       extensions:
         - name: pg_partman
-          version: "5.5.0"
+          version: "5.5.1"
           description: "Partition management extension for PostgreSQL"
           docs_url: "https://github.com/pgpartman/pg_partman"
           preload_required: false
@@ -146,7 +146,7 @@ offerings:
           docs_url: "https://github.com/reorg/pg_repack"
           preload_required: false
         - name: pgrouting
-          version: "4.0.2"
+          version: "4.0.3"
           description: "Routing functionality for PostGIS/PostgreSQL"
           docs_url: "https://docs.pgrouting.org/"
           preload_required: false
@@ -331,7 +331,7 @@ offerings:
           docs_url: "https://postgis.net/docs/SFCGAL_User_Manual.html"
           preload_required: false
         - name: xatautils
-          version: "0.3.16"
+          version: "0.3.17"
           description: "Xata utilities (built from source)"
           docs_url: "https://github.com/xataio/xata-utils"
           preload_required: true
@@ -466,7 +466,7 @@ offerings:
           docs_url: "https://github.com/reorg/pg_repack"
           preload_required: false
         - name: pgrouting
-          version: "4.0.2"
+          version: "4.0.3"
           description: "Routing functionality for PostGIS/PostgreSQL"
           docs_url: "https://docs.pgrouting.org/"
           preload_required: false
@@ -661,12 +661,12 @@ offerings:
           docs_url: "https://github.com/citusdata/postgresql-hll"
           preload_required: false
         - name: pg_partman
-          version: "5.5.0"
+          version: "5.5.1"
           description: "Partition management extension for PostgreSQL"
           docs_url: "https://github.com/pgpartman/pg_partman"
           preload_required: false
         - name: xatautils
-          version: "0.3.16"
+          version: "0.3.17"
           description: "Xata utilities (built from source)"
           docs_url: "https://github.com/xataio/xata-utils"
           preload_required: true
@@ -679,7 +679,7 @@ offerings:
     "14":
       extensions:
         - name: pg_partman
-          version: "5.5.0"
+          version: "5.5.1"
           description: "Partition management extension for PostgreSQL"
           docs_url: "https://github.com/pgpartman/pg_partman"
           preload_required: false
@@ -807,7 +807,7 @@ offerings:
           docs_url: "https://github.com/reorg/pg_repack"
           preload_required: false
         - name: pgrouting
-          version: "4.0.2"
+          version: "4.0.3"
           description: "Routing functionality for PostGIS/PostgreSQL"
           docs_url: "https://docs.pgrouting.org/"
           preload_required: false
@@ -987,7 +987,7 @@ offerings:
           docs_url: "https://github.com/pgaudit/pgaudit"
           preload_required: true
         - name: xatautils
-          version: "0.3.16"
+          version: "0.3.17"
           description: "Xata utilities (built from source)"
           docs_url: "https://github.com/xataio/xata-utils"
           preload_required: true
@@ -999,7 +999,7 @@ offerings:
     "15":
       extensions:
         - name: pg_partman
-          version: "5.5.0"
+          version: "5.5.1"
           description: "Partition management extension for PostgreSQL"
           docs_url: "https://github.com/pgpartman/pg_partman"
           preload_required: false
@@ -1127,7 +1127,7 @@ offerings:
           docs_url: "https://github.com/reorg/pg_repack"
           preload_required: false
         - name: pgrouting
-          version: "4.0.2"
+          version: "4.0.3"
           description: "Routing functionality for PostGIS/PostgreSQL"
           docs_url: "https://docs.pgrouting.org/"
           preload_required: false
@@ -1307,7 +1307,7 @@ offerings:
           docs_url: "https://github.com/pgaudit/pgaudit"
           preload_required: true
         - name: xatautils
-          version: "0.3.16"
+          version: "0.3.17"
           description: "Xata utilities (built from source)"
           docs_url: "https://github.com/xataio/xata-utils"
           preload_required: true
@@ -1319,7 +1319,7 @@ offerings:
     "16":
       extensions:
         - name: pg_partman
-          version: "5.5.0"
+          version: "5.5.1"
           description: "Partition management extension for PostgreSQL"
           docs_url: "https://github.com/pgpartman/pg_partman"
           preload_required: false
@@ -1457,7 +1457,7 @@ offerings:
           docs_url: "https://github.com/reorg/pg_repack"
           preload_required: false
         - name: pgrouting
-          version: "4.0.2"
+          version: "4.0.3"
           description: "Routing functionality for PostGIS/PostgreSQL"
           docs_url: "https://docs.pgrouting.org/"
           preload_required: false
@@ -1642,7 +1642,7 @@ offerings:
           docs_url: "https://postgis.net/docs/SFCGAL_User_Manual.html"
           preload_required: false
         - name: xatautils
-          version: "0.3.16"
+          version: "0.3.17"
           description: "Xata utilities (built from source)"
           docs_url: "https://github.com/xataio/xata-utils"
           preload_required: true
@@ -1654,7 +1654,7 @@ offerings:
     "17":
       extensions:
         - name: pg_partman
-          version: "5.5.0"
+          version: "5.5.1"
           description: "Partition management extension for PostgreSQL"
           docs_url: "https://github.com/pgpartman/pg_partman"
           preload_required: false
@@ -1792,7 +1792,7 @@ offerings:
           docs_url: "https://github.com/reorg/pg_repack"
           preload_required: false
         - name: pgrouting
-          version: "4.0.2"
+          version: "4.0.3"
           description: "Routing functionality for PostGIS/PostgreSQL"
           docs_url: "https://docs.pgrouting.org/"
           preload_required: false
@@ -1977,7 +1977,7 @@ offerings:
           docs_url: "https://postgis.net/docs/SFCGAL_User_Manual.html"
           preload_required: false
         - name: xatautils
-          version: "0.3.16"
+          version: "0.3.17"
           description: "Xata utilities (built from source)"
           docs_url: "https://github.com/xataio/xata-utils"
           preload_required: true
@@ -2112,7 +2112,7 @@ offerings:
           docs_url: "https://github.com/reorg/pg_repack"
           preload_required: false
         - name: pgrouting
-          version: "4.0.2"
+          version: "4.0.3"
           description: "Routing functionality for PostGIS/PostgreSQL"
           docs_url: "https://docs.pgrouting.org/"
           preload_required: false
@@ -2307,12 +2307,12 @@ offerings:
           docs_url: "https://github.com/citusdata/postgresql-hll"
           preload_required: false
         - name: pg_partman
-          version: "5.5.0"
+          version: "5.5.1"
           description: "Partition management extension for PostgreSQL"
           docs_url: "https://github.com/pgpartman/pg_partman"
           preload_required: false
         - name: xatautils
-          version: "0.3.16"
+          version: "0.3.17"
           description: "Xata utilities (built from source)"
           docs_url: "https://github.com/xataio/xata-utils"
           preload_required: true
@@ -2447,7 +2447,7 @@ offerings:
           docs_url: "https://github.com/reorg/pg_repack"
           preload_required: false
         - name: pgrouting
-          version: "4.0.2"
+          version: "4.0.3"
           description: "Routing functionality for PostGIS/PostgreSQL"
           docs_url: "https://docs.pgrouting.org/"
           preload_required: false
@@ -2642,12 +2642,12 @@ offerings:
           docs_url: "https://github.com/citusdata/postgresql-hll"
           preload_required: false
         - name: pg_partman
-          version: "5.5.0"
+          version: "5.5.1"
           description: "Partition management extension for PostgreSQL"
           docs_url: "https://github.com/pgpartman/pg_partman"
           preload_required: false
         - name: xatautils
-          version: "0.3.16"
+          version: "0.3.17"
           description: "Xata utilities (built from source)"
           docs_url: "https://github.com/xataio/xata-utils"
           preload_required: true
@@ -2660,7 +2660,7 @@ offerings:
     "16":
       extensions:
         - name: pg_partman
-          version: "5.5.0"
+          version: "5.5.1"
           description: "Partition management extension for PostgreSQL"
           docs_url: "https://github.com/pgpartman/pg_partman"
           preload_required: false
@@ -2798,7 +2798,7 @@ offerings:
           docs_url: "https://github.com/reorg/pg_repack"
           preload_required: false
         - name: pgrouting
-          version: "4.0.2"
+          version: "4.0.3"
           description: "Routing functionality for PostGIS/PostgreSQL"
           docs_url: "https://docs.pgrouting.org/"
           preload_required: false
@@ -2983,14 +2983,14 @@ offerings:
           docs_url: "https://postgis.net/docs/SFCGAL_User_Manual.html"
           preload_required: false
         - name: xatautils
-          version: "0.3.16"
+          version: "0.3.17"
           description: "Xata utilities (built from source)"
           docs_url: "https://github.com/xataio/xata-utils"
           preload_required: true
     "17":
       extensions:
         - name: pg_partman
-          version: "5.5.0"
+          version: "5.5.1"
           description: "Partition management extension for PostgreSQL"
           docs_url: "https://github.com/pgpartman/pg_partman"
           preload_required: false
@@ -3128,7 +3128,7 @@ offerings:
           docs_url: "https://github.com/reorg/pg_repack"
           preload_required: false
         - name: pgrouting
-          version: "4.0.2"
+          version: "4.0.3"
           description: "Routing functionality for PostGIS/PostgreSQL"
           docs_url: "https://docs.pgrouting.org/"
           preload_required: false
@@ -3313,7 +3313,7 @@ offerings:
           docs_url: "https://postgis.net/docs/SFCGAL_User_Manual.html"
           preload_required: false
         - name: xatautils
-          version: "0.3.16"
+          version: "0.3.17"
           description: "Xata utilities (built from source)"
           docs_url: "https://github.com/xataio/xata-utils"
           preload_required: true
@@ -3448,7 +3448,7 @@ offerings:
           docs_url: "https://github.com/reorg/pg_repack"
           preload_required: false
         - name: pgrouting
-          version: "4.0.2"
+          version: "4.0.3"
           description: "Routing functionality for PostGIS/PostgreSQL"
           docs_url: "https://docs.pgrouting.org/"
           preload_required: false
@@ -3643,7 +3643,7 @@ offerings:
           docs_url: "https://github.com/citusdata/postgresql-hll"
           preload_required: false
         - name: pg_partman
-          version: "5.5.0"
+          version: "5.5.1"
           description: "Partition management extension for PostgreSQL"
           docs_url: "https://github.com/pgpartman/pg_partman"
           preload_required: false
@@ -3658,7 +3658,7 @@ offerings:
           docs_url: "https://github.com/timescale/pg_textsearch"
           preload_required: true
         - name: xatautils
-          version: "0.3.16"
+          version: "0.3.17"
           description: "Xata utilities (built from source)"
           docs_url: "https://github.com/xataio/xata-utils"
           preload_required: true
@@ -3772,7 +3772,7 @@ offerings:
           docs_url: "https://github.com/reorg/pg_repack"
           preload_required: false
         - name: pgrouting
-          version: "4.0.2"
+          version: "4.0.3"
           description: "Routing functionality for PostGIS/PostgreSQL"
           docs_url: "https://docs.pgrouting.org/"
           preload_required: false
@@ -3972,12 +3972,12 @@ offerings:
           docs_url: "https://github.com/citusdata/postgresql-hll"
           preload_required: false
         - name: pg_partman
-          version: "5.5.0"
+          version: "5.5.1"
           description: "Partition management extension for PostgreSQL"
           docs_url: "https://github.com/pgpartman/pg_partman"
           preload_required: false
         - name: xatautils
-          version: "0.3.16"
+          version: "0.3.17"
           description: "Xata utilities (built from source)"
           docs_url: "https://github.com/xataio/xata-utils"
           preload_required: true
