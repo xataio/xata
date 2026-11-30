@@ -253,26 +253,14 @@ func (c *ClustersService) CreatePostgresCluster(ctx context.Context, req *cluste
 		}
 	}
 
-	// Pick the default storage class. If the cell has xatastor deployed, root
-	// clusters provision on xatastor. Child branches always inherit from the
-	// parent (handled by WithOverridesFromParent below) so we only apply the
-	// override for roots.
-	storageClass := c.config.ClustersStorageClass
-	volumeSnapshotClass := c.config.ClustersVolumeSnapshotClass
-	if c.config.XatastorEnabled && parent == nil {
-		storageClass = "xatastor"
-		volumeSnapshotClass = "xatastor"
-		log.Ctx(ctx).Info().Str("branchID", req.GetId()).Msg("using xatastor storage class for root cluster")
-	}
-
 	// Build the Branch Custom Resource to be created
 	branchBuilder := NewBranchBuilder().
 		FromCreateClusterRequest(req).
 		WithOverridesFromParent(parent).
 		WithDefaultStorageSize(c.config.ClustersStorageRequest).
-		WithDefaultStorageClass(storageClass).
+		WithDefaultStorageClass(c.config.ClustersStorageClass).
 		WithStorageQoSClass(c.config.UseStorageQoSClasses, req.GetConfiguration().GetStorageQosClass()).
-		WithDefaultVolumeSnapshotClass(volumeSnapshotClass).
+		WithDefaultVolumeSnapshotClass(c.config.ClustersVolumeSnapshotClass).
 		WithDefaultNodeSelector(c.config.ClustersNodeSelector).
 		WithPooler(c.config.EnablePooler).
 		WithPgBackRest(c.config.CloudProvider, c.config.PgBackRestBucket, c.config.PgBackRestRegion, c.config.PgBackRestEndpoint, c.config.PgBackRestGCSServiceAccount, c.config.PgBackRestCredentialsSecret, c.config.PgBackRestAzureAccount, c.config.PgBackRestAzureContainer, c.config.ClustersNamespace).

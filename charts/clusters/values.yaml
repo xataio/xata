@@ -37,7 +37,6 @@ config:
     nodeSelector: ""
     volumeSnapshotClass: ""
     cloudProvider: aws
-    xatastor: { enabled: false }
     useStorageQoSClasses: false
     pgbackrest:
       encryptionEnabled: false
