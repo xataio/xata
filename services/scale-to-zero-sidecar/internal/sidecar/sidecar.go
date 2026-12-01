@@ -82,7 +82,7 @@ func generateScheme(ctx context.Context) *runtime.Scheme {
 
 	// Proceed with custom registration of the CNPG scheme
 	schemeGroupVersion := schema.GroupVersion{Group: cnpgGroup, Version: cnpgVersion}
-	schemeBuilder := &scheme.Builder{GroupVersion: schemeGroupVersion}
+	schemeBuilder := &scheme.Builder{GroupVersion: schemeGroupVersion} //nolint:staticcheck // SA1019: scheme.Builder is deprecated in controller-runtime v0.24; moving to runtime.SchemeBuilder is a separate change.
 	schemeBuilder.Register(
 		&cnpgv1.Cluster{}, &cnpgv1.ClusterList{},
 		&cnpgv1.ScheduledBackup{}, &cnpgv1.ScheduledBackupList{})

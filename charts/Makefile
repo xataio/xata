@@ -8,7 +8,8 @@ APP_VERSION ?= $(GIT_COMMIT_SHORT)
 
 GO ?= go
 CUE ?= $(GO) run cuelang.org/go/cmd/cue
-KUBE_LINTER ?= $(GO) run golang.stackrox.io/kube-linter/cmd/kube-linter
+# Not a go.mod tool: kube-linter imports k8s.io/api packages removed in v0.36.
+KUBE_LINTER ?= $(GO) run golang.stackrox.io/kube-linter/cmd/kube-linter@v0.8.0
 
 env: # Print Makefile variables for debugging
 	@echo "CHARTS: $(CHARTS)"

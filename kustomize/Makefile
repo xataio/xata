@@ -11,7 +11,8 @@ GIT_COMMIT_FULL := $(shell git rev-parse HEAD)
 GIT_COMMIT_SHORT := $(shell printf '%.7s' $(GIT_COMMIT_FULL))
 
 GO ?= go
-KUBE_LINTER ?= $(GO) run golang.stackrox.io/kube-linter/cmd/kube-linter
+# Not a go.mod tool: kube-linter imports k8s.io/api packages removed in v0.36.
+KUBE_LINTER ?= $(GO) run golang.stackrox.io/kube-linter/cmd/kube-linter@v0.8.0
 
 env: # Print Makefile variables for debugging
 	@echo "GIT_REF: $(GIT_REF)"
