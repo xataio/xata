@@ -1,0 +1,65 @@
+# The scale-to-zero sidecar runs with the ServiceAccount of the instance pod.
+# It hibernates the Branch or releases the Cluster to the warm pool. Deny
+# every other change to a Branch from a ServiceAccount of the clusters
+# namespace.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: branch-instance-updates
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["xata.io"]
+        apiVersions: ["*"]
+        operations: ["UPDATE"]
+        resources: ["branches"]
+  # Applies only to the ServiceAccounts of the clusters namespace.
+  matchConditions:
+    - name: instance-service-account
+      expression: request.userInfo.username.startsWith('system:serviceaccount:{{ .Values.config.branchOperator.clustersNamespace }}:')
+    # Does not apply to the operator, if it runs in the clusters namespace.
+    - name: not-branch-operator
+      expression: request.userInfo.username != 'system:serviceaccount:{{ .Release.Namespace }}:branch-operator'
+  variables:
+    - name: new
+      expression: object.spec.cluster
+    - name: old
+      expression: oldObject.spec.cluster
+  validations:
+    # Labels, annotations, finalizers and owners stay the same.
+    - expression: >-
+        object.metadata.?labels.orValue({}) == oldObject.metadata.?labels.orValue({}) &&
+        object.metadata.?annotations.orValue({}) == oldObject.metadata.?annotations.orValue({}) &&
+        object.metadata.?finalizers.orValue([]) == oldObject.metadata.?finalizers.orValue([]) &&
+        object.metadata.?ownerReferences.orValue([]) == oldObject.metadata.?ownerReferences.orValue([])
+      message: an instance can change only spec.cluster.hibernation and spec.cluster.name
+    # Every part of the spec other than spec.cluster stays the same.
+    - expression: >-
+        object.spec.all(k, k == 'cluster' || (k in oldObject.spec && object.spec[k] == oldObject.spec[k])) &&
+        oldObject.spec.all(k, k in object.spec)
+      message: an instance can change only spec.cluster.hibernation and spec.cluster.name
+    # Every field of spec.cluster other than hibernation and name stays the same.
+    - expression: >-
+        variables.new.all(k, k in ['hibernation', 'name'] || (k in variables.old && variables.new[k] == variables.old[k])) &&
+        variables.old.all(k, k in ['hibernation', 'name'] || k in variables.new)
+      message: an instance can change only spec.cluster.hibernation and spec.cluster.name
+    # Hibernation stays the same or becomes Enabled.
+    - expression: >-
+        variables.new.?hibernation == variables.old.?hibernation ||
+        variables.new.?hibernation.orValue('') == 'Enabled'
+      message: an instance can only enable hibernation
+    # The Cluster name stays the same. A Branch with a wakeup pool can also
+    # remove it.
+    - expression: >-
+        variables.new.?name == variables.old.?name ||
+        (!has(variables.new.name) && 'xata.io/wakeup-pool' in oldObject.metadata.?annotations.orValue({}))
+      message: an instance can only remove spec.cluster.name, and only with a wakeup pool
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: branch-instance-updates
+spec:
+  policyName: branch-instance-updates
+  validationActions: ["Deny"]
