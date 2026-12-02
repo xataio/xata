@@ -76,6 +76,7 @@ func TestAdditionalServiceSpec(t *testing.T) {
 	testcases := map[string]struct {
 		clusterName  string
 		selectorType string
+		headless     bool
 		want         v1.ServiceSpec
 	}{
 		"rw targets primary instance": {
@@ -135,11 +136,32 @@ func TestAdditionalServiceSpec(t *testing.T) {
 				},
 			},
 		},
+		"headless rw has no cluster IP": {
+			clusterName:  "test-cluster",
+			selectorType: "rw",
+			headless:     true,
+			want: v1.ServiceSpec{
+				Type:      v1.ServiceTypeClusterIP,
+				ClusterIP: v1.ClusterIPNone,
+				Ports: []v1.ServicePort{
+					{
+						Name:       "postgres",
+						Port:       5432,
+						TargetPort: intstr.FromInt(5432),
+						Protocol:   v1.ProtocolTCP,
+					},
+				},
+				Selector: map[string]string{
+					"cnpg.io/cluster":      "test-cluster",
+					"cnpg.io/instanceRole": "primary",
+				},
+			},
+		},
 	}
 
 	for name, tc := range testcases {
 		t.Run(name, func(t *testing.T) {
-			got := resources.AdditionalServiceSpec(tc.clusterName, tc.selectorType)
+			got := resources.AdditionalServiceSpec(tc.clusterName, tc.selectorType, tc.headless)
 
 			require.Equal(t, tc.want, got)
 		})

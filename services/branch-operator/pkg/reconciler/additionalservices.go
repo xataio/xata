@@ -114,8 +114,17 @@ func (r *BranchReconciler) reconcileAdditionalService(
 		// Ensure labels are set on the Service
 		ensureLabels(svc, branch.Spec.InheritedMetadata)
 
+		// The clusterIP of a Service is immutable, so an existing Service stays
+		// as it was created and the setting only applies to new Services. This
+		// check is temporary: remove it once the Services in every cell have
+		// been recreated as headless.
+		headless := r.HeadlessBranchServices
+		if !svc.CreationTimestamp.IsZero() {
+			headless = svc.Spec.ClusterIP == v1.ClusterIPNone
+		}
+
 		// Set the spec for the Service
-		svc.Spec = resources.AdditionalServiceSpec(branch.ClusterName(), selectorType)
+		svc.Spec = resources.AdditionalServiceSpec(branch.ClusterName(), selectorType, headless)
 
 		return nil
 	})

@@ -174,6 +174,7 @@ func (s *BranchOperatorService) Init(ctx context.Context) error {
 		CloudProvider:                        s.config.CloudProvider,
 		Tolerations:                          s.config.Tolerations.Value,
 		EnforceZone:                          s.config.EnforceZone,
+		HeadlessBranchServices:               s.config.HeadlessBranchServices,
 		ImagePullSecrets:                     s.config.ImagePullSecrets,
 		MaxConcurrentReconciles:              s.config.BranchMaxConcurrent,
 	}

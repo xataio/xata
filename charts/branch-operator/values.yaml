@@ -29,6 +29,9 @@ config:
     xatastor:
       enabled: true
     wakeupPasswordSyncTimeout: 5m
+    # Create the branch rw, r and ro Services as headless instead of
+    # ClusterIP. Applies only to Services created while it is set.
+    headlessBranchServices: false
     # Worker counts for the operator's controllers
     branchMaxConcurrent: 1
     wakeupMaxConcurrent: 128

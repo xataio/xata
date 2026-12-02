@@ -67,6 +67,7 @@ type BranchReconciler struct {
 	CloudProvider                        string
 	Tolerations                          []v1.Toleration
 	EnforceZone                          bool
+	HeadlessBranchServices               bool
 	ImagePullSecrets                     []string
 	MaxConcurrentReconciles              int
 }

@@ -23,6 +23,7 @@ type Config struct {
 	CloudProvider                        string                     `env:"XATA_CLOUD_PROVIDER" env-default:"aws" env-description:"cloud provider for per-Branch identity and backup credentials: aws or gcp"`
 	Tolerations                          envcfg.TolerationListField `env:"XATA_CLUSTERS_TOLERATIONS" env-default:"xata.io/workload=dataplane:NoSchedule" env-description:"tolerations for cluster pods in the format key=value:effect"`
 	EnforceZone                          bool                       `env:"XATA_ENFORCE_ZONE" env-default:"false" env-description:"enable zone-based pod anti-affinity for multi-instance clusters"`
+	HeadlessBranchServices               bool                       `env:"XATA_HEADLESS_BRANCH_SERVICES" env-default:"false" env-description:"create the branch rw, r and ro Services as headless instead of ClusterIP; applies only to Services created while it is set"`
 	ImagePullSecrets                     []string                   `env:"XATA_IMAGE_SECRETS" env-default:"ghcr-secret" env-description:"image pull secrets for private PostgreSQL images"`
 	XatastorEnabled                      bool                       `env:"XATA_XATASTOR_ENABLED" env-default:"true" env-description:"enable xatastor CSI integration for wakeup requests"`
 	CSINodeNamespace                     string                     `env:"XATA_CSI_NODE_NAMESPACE" env-default:"xatastor" env-description:"namespace where CSI node plugin pods run"`

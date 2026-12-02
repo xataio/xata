@@ -26,3 +26,4 @@ data:
   XATA_WAKEUP_MAX_CONCURRENT: {{ .Values.config.branchOperator.wakeupMaxConcurrent | quote }}
   XATA_GCS_FOLDER_MAX_CONCURRENT: {{ .Values.config.branchOperator.gcsFolderMaxConcurrent | quote }}
   XATA_WAKEUP_PASSWORD_SYNC_TIMEOUT: {{ .Values.config.branchOperator.wakeupPasswordSyncTimeout | quote }}
+  XATA_HEADLESS_BRANCH_SERVICES: {{ .Values.config.branchOperator.headlessBranchServices | quote }}

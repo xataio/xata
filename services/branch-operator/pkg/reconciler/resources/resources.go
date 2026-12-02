@@ -75,7 +75,10 @@ func NetworkPolicySpec(clusterName string) networkingv1.NetworkPolicySpec {
 //   - "rw": primary instance (read-write)
 //   - "r":  all instances (read)
 //   - "ro": replica instances (read-only)
-func AdditionalServiceSpec(clusterName, selectorType string) v1.ServiceSpec {
+//
+// A headless service has no virtual IP, so its DNS name resolves straight to
+// the IPs of the pods it selects.
+func AdditionalServiceSpec(clusterName, selectorType string, headless bool) v1.ServiceSpec {
 	selector := map[string]string{
 		"cnpg.io/cluster": clusterName,
 	}
@@ -89,8 +92,14 @@ func AdditionalServiceSpec(clusterName, selectorType string) v1.ServiceSpec {
 		selector["cnpg.io/instanceRole"] = "replica"
 	}
 
+	clusterIP := ""
+	if headless {
+		clusterIP = v1.ClusterIPNone
+	}
+
 	return v1.ServiceSpec{
-		Type: v1.ServiceTypeClusterIP,
+		Type:      v1.ServiceTypeClusterIP,
+		ClusterIP: clusterIP,
 		Ports: []v1.ServicePort{
 			{
 				Name:       "postgres",
