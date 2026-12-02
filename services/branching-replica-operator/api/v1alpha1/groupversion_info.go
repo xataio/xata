@@ -1,5 +1,7 @@
 // Package v1alpha1 contains API Schema definitions for the xata v1alpha1 API group
 // +kubebuilder:object:generate=true
+// +kubebuilder:ac:generate=true
+// +kubebuilder:ac:output:package=../../applyconfiguration
 // +groupName=xata.io
 package v1alpha1
 
@@ -16,6 +18,9 @@ const (
 var (
 	// GroupVersion is group version used to register these objects
 	GroupVersion = schema.GroupVersion{Group: "xata.io", Version: "v1alpha1"}
+
+	// SchemeGroupVersion is required by the generated applyconfiguration code
+	SchemeGroupVersion = GroupVersion
 
 	// SchemeBuilder is used to add go types to the GroupVersionKind scheme
 	SchemeBuilder = &scheme.Builder{GroupVersion: GroupVersion} //nolint:staticcheck // SA1019: scheme.Builder is deprecated in controller-runtime v0.24; moving to runtime.SchemeBuilder is a separate change.

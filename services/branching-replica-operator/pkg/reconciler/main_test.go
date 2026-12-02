@@ -122,6 +122,17 @@ func getK8SObject(ctx context.Context, name string, obj client.Object) error {
 	return envtestutil.GetObject(ctx, k8sClient, name, TestNamespace, obj)
 }
 
+// setClusterStatus sets the status of the given Cluster. Nothing sets Cluster
+// status in envtest, so tests that depend on it must write it themselves.
+func setClusterStatus(ctx context.Context, t *testing.T, cluster *apiv1.Cluster, status apiv1.ClusterStatus) {
+	t.Helper()
+
+	err := envtestutil.RetryStatusOnConflict(ctx, k8sClient, cluster, func(c *apiv1.Cluster) {
+		c.Status = status
+	})
+	require.NoError(t, err)
+}
+
 // requireControlledBy requires that the controller owner reference of obj
 // points at the given BranchingReplica
 func requireControlledBy(t *testing.T, obj client.Object, replica *v1alpha1.BranchingReplica) {

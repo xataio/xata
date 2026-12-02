@@ -121,11 +121,33 @@ type WALGSpec struct {
 }
 
 // BranchingReplicaStatus defines the observed state of a BranchingReplica
-type BranchingReplicaStatus struct{}
+type BranchingReplicaStatus struct {
+	// ObservedGeneration reflects the generation of the most recently observed BranchingReplica spec
+	// +optional
+	ObservedGeneration int64 `json:"observedGeneration,omitempty"`
+
+	// Conditions represent the latest available observations of the BranchingReplica's state
+	// +optional
+	// +listType=map
+	// +listMapKey=type
+	Conditions []metav1.Condition `json:"conditions,omitempty"`
+
+	// LastError contains the last error message encountered during
+	// reconciliation, if any
+	// +optional
+	LastError string `json:"lastError,omitempty"`
+
+	// PrimaryXVolName is the name of the XVol backing the replica's volume,
+	// which branches created from the replica clone
+	// +optional
+	PrimaryXVolName string `json:"primaryXVolName,omitempty"`
+}
 
 // +kubebuilder:object:root=true
 // +kubebuilder:subresource:status
 // +kubebuilder:resource:scope=Namespaced,shortName=brep
+// +kubebuilder:printcolumn:name="Ready",type="string",JSONPath=".status.conditions[?(@.type=='Ready')].status"
+// +kubebuilder:printcolumn:name="XVol",type="string",JSONPath=".status.primaryXVolName"
 // +kubebuilder:printcolumn:name="Age",type="date",JSONPath=".metadata.creationTimestamp"
 
 // BranchingReplica is a permanent, never-promoted, never-connectable physical copy

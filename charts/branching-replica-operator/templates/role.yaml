@@ -1,3 +1,10 @@
-{{- $role := .Files.Get "files/role.yaml" | fromYaml -}}
-{{- $_ := set $role.metadata "namespace" (required "config.clustersNamespace must not be empty" .Values.config.clustersNamespace) -}}
-{{- toYaml $role -}}
+{{- range $doc := regexSplit "(?m)^---$" (.Files.Get "files/role.yaml") -1 }}
+{{- $obj := fromYaml $doc }}
+{{- if $obj }}
+{{- if eq $obj.kind "Role" }}
+{{- $_ := set $obj.metadata "namespace" (required "config.clustersNamespace must not be empty" $.Values.config.clustersNamespace) }}
+{{- end }}
+---
+{{ toYaml $obj }}
+{{- end }}
+{{- end }}
