@@ -3,7 +3,7 @@ kind: Component
 helmCharts:
   - name: cloudnative-pg
     repo: oci://ghcr.io/xataio/xata-cnpg/charts
-    version: 0.0.0-g228b764
+    version: 0.0.0-g7601b5f
     releaseName: cloudnative-pg
     namespace: cnpg-system
     valuesFile: cloudnative-pg-values.yaml

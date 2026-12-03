@@ -3,6 +3,7 @@ package resources
 import (
 	"cmp"
 	"fmt"
+	"maps"
 	"strings"
 
 	machineryapi "github.com/cloudnative-pg/machinery/pkg/api"
@@ -223,6 +224,12 @@ func ClusterSpec(
 		storage = storage.WithMountPropagation(corev1.MountPropagationMode(*cfg.Storage.MountPropagation))
 	}
 
+	// PostgreSQL permits only pgoutput and test_decoding by default.
+	parameters := map[string]string{
+		"output_plugin_libraries": "pgoutput, test_decoding, wal2json",
+	}
+	maps.Copy(parameters, PostgresParametersToMap(cfg.Postgres))
+
 	instances := int(cfg.Instances)
 	spec := apiv1ac.ClusterSpec().
 		WithInstances(instances).
@@ -235,7 +242,7 @@ func ClusterSpec(
 			WithName(branchName + "-superuser")).
 		WithBootstrap(bootstrap).
 		WithPostgresConfiguration(apiv1ac.PostgresConfiguration().
-			WithParameters(PostgresParametersToMap(cfg.Postgres)).
+			WithParameters(parameters).
 			WithAdditionalLibraries(cfg.Postgres.GetSharedPreloadLibraries()...)).
 		WithPlugins(clusterPlugins()...).
 		WithResources(cfg.Resources).

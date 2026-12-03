@@ -225,8 +225,25 @@ func TestClusterSpec(t *testing.T) {
 			expected: baseExpectedSpec().
 				WithPlugins(scaleToZeroPlugin()).
 				WithPostgresConfiguration(apiv1ac.PostgresConfiguration().
-					WithParameters(map[string]string{"max_connections": "200"}).
+					WithParameters(map[string]string{
+						"max_connections":         "200",
+						"output_plugin_libraries": "pgoutput, test_decoding, wal2json",
+					}).
 					WithAdditionalLibraries("pg_stat_statements")),
+		},
+		{
+			name: "postgres configuration - output plugin libraries are set",
+			cfgModifier: func(cfg *resources.ClusterConfig) {
+				cfg.Postgres = &v1alpha1.PostgresConfiguration{
+					Parameters: []v1alpha1.PostgresParameter{
+						{Name: "output_plugin_libraries", Value: "pgoutput"},
+					},
+				}
+			},
+			expected: baseExpectedSpec().
+				WithPlugins(scaleToZeroPlugin()).
+				WithPostgresConfiguration(apiv1ac.PostgresConfiguration().
+					WithParameters(map[string]string{"output_plugin_libraries": "pgoutput"})),
 		},
 		{
 			name: "recovery - recovery from volume snapshot",
@@ -1383,7 +1400,10 @@ func baseExpectedSpec() *apiv1ac.ClusterSpecApplyConfiguration {
 			WithName(testBranchName + "-superuser")).
 		WithBootstrap(apiv1ac.BootstrapConfiguration().
 			WithInitDB(resources.BootstrapInitDB(testBranchName, majorVersion, shared.LegacySQLIdentity()))).
-		WithPostgresConfiguration(apiv1ac.PostgresConfiguration()).
+		WithPostgresConfiguration(apiv1ac.PostgresConfiguration().
+			WithParameters(map[string]string{
+				"output_plugin_libraries": "pgoutput, test_decoding, wal2json",
+			})).
 		WithResources(corev1.ResourceRequirements{}).
 		WithBackup(apiv1ac.BackupConfiguration().
 			WithVolumeSnapshot(apiv1ac.VolumeSnapshotConfiguration().
