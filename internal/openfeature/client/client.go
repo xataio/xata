@@ -3,8 +3,10 @@ package client
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"github.com/open-feature/go-sdk/openfeature"
+	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/log"
 
 	"xata/internal/envcfg"
@@ -28,6 +30,10 @@ type Client struct {
 	client    *openfeature.Client
 	overrides map[string]bool
 }
+
+// evaluationErrorSampler limits the log noise when the provider falls back to
+// code defaults: during a PostHog outage every evaluation reports an error.
+var evaluationErrorSampler = &zerolog.BurstSampler{Burst: 5, Period: time.Minute}
 
 // NewClient creates a new OpenFeature client with the specified name and provider.
 func NewClient(clientName string, provider openfeature.FeatureProvider) (*Client, error) {
@@ -57,7 +63,8 @@ func (c *Client) BoolValue(ctx context.Context, key FeatureFlag) bool {
 
 	v, err := c.client.BooleanValue(ctx, key.Name, key.DefaultEnabled, openfeature.TransactionContext(ctx))
 	if err != nil {
-		log.Ctx(ctx).Err(err).Msgf("evaluating feature flag %s", key.Name)
+		logger := log.Ctx(ctx).Sample(evaluationErrorSampler)
+		logger.Warn().Err(err).Str("flag", key.Name).Bool("default", key.DefaultEnabled).Msg("feature flag evaluation fell back to the code default")
 	}
 
 	return v
