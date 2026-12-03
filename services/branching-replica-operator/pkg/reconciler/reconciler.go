@@ -19,11 +19,11 @@ const (
 	OperatorName   = "branching-replica-operator"
 )
 
-// +kubebuilder:rbac:groups=xata.io,resources=branchingreplicas,verbs=get;list;watch,namespace=xata-clusters
-// +kubebuilder:rbac:groups=xata.io,resources=branchingreplicas/status,verbs=patch,namespace=xata-clusters
-// +kubebuilder:rbac:groups=postgresql.cnpg.io,resources=clusters,verbs=get;list;watch;create;patch,namespace=xata-clusters
-// +kubebuilder:rbac:groups=cnpg-extensions.yandex.cloud,resources=backupconfigs,verbs=get;list;watch;create;update,namespace=xata-clusters
-// +kubebuilder:rbac:groups="",resources=persistentvolumeclaims,verbs=get;list;watch,namespace=xata-clusters
+// +kubebuilder:rbac:groups=xata.io,resources=branchingreplicas,verbs=get;list;watch,namespace=xata-branching-replicas
+// +kubebuilder:rbac:groups=xata.io,resources=branchingreplicas/status,verbs=patch,namespace=xata-branching-replicas
+// +kubebuilder:rbac:groups=postgresql.cnpg.io,resources=clusters,verbs=get;list;watch;create;patch,namespace=xata-branching-replicas
+// +kubebuilder:rbac:groups=cnpg-extensions.yandex.cloud,resources=backupconfigs,verbs=get;list;watch;create;update,namespace=xata-branching-replicas
+// +kubebuilder:rbac:groups="",resources=persistentvolumeclaims,verbs=get;list;watch,namespace=xata-branching-replicas
 // +kubebuilder:rbac:groups=xata.io,resources=xvols,verbs=get
 
 // BranchingReplicaReconciler reconciles BranchingReplica resources

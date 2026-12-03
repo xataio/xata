@@ -2,7 +2,7 @@ apiVersion: xata.io/v1alpha1
 kind: BranchingReplica
 metadata:
   name: example
-  namespace: xata-clusters
+  namespace: xata-branching-replicas
 spec:
   source:
     # Where the archive is in S3, and the credentials to read it.

@@ -60,7 +60,7 @@ func (s *BranchingReplicaOperatorService) Init(ctx context.Context) error {
 		Scheme: scheme,
 		Cache: cache.Options{
 			DefaultNamespaces: map[string]cache.Config{
-				s.config.ClustersNamespace: {},
+				s.config.ReplicasNamespace: {},
 			},
 		},
 	})

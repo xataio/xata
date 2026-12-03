@@ -2,7 +2,7 @@
 {{- $obj := fromYaml $doc }}
 {{- if $obj }}
 {{- if eq $obj.kind "Role" }}
-{{- $_ := set $obj.metadata "namespace" (required "config.clustersNamespace must not be empty" $.Values.config.clustersNamespace) }}
+{{- $_ := set $obj.metadata "namespace" (required "config.replicasNamespace must not be empty" $.Values.config.replicasNamespace) }}
 {{- end }}
 ---
 {{ toYaml $obj }}

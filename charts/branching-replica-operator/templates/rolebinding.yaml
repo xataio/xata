@@ -2,7 +2,7 @@ apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
   name: branching-replica-operator
-  namespace: {{ .Values.config.clustersNamespace }}
+  namespace: {{ .Values.config.replicasNamespace }}
 subjects:
   - kind: ServiceAccount
     name: branching-replica-operator

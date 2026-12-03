@@ -7,7 +7,7 @@ image:
 imagePullSecrets: []
 
 config:
-  clustersNamespace: xata-clusters
+  replicasNamespace: xata-branching-replicas
   imageSecrets: ghcr-secret
   clustersTolerations: "xata.io/workload=dataplane:NoSchedule,kubernetes.io/arch=arm64:NoSchedule"
 

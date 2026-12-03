@@ -149,7 +149,7 @@ func TestBackupConfigSpec(t *testing.T) {
 func baseBranchingReplica() *v1alpha1.BranchingReplica {
 	return &v1alpha1.BranchingReplica{
 		Name:      testReplicaName,
-		Namespace: "xata-clusters",
+		Namespace: "xata-branching-replicas",
 		Spec:      baseClusterConfig().BranchingReplicaSpec,
 	}
 }
