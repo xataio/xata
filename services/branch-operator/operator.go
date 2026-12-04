@@ -162,6 +162,7 @@ func (s *BranchOperatorService) Init(ctx context.Context) error {
 		Client:                               mgr.GetClient(),
 		Scheme:                               mgr.GetScheme(),
 		ClustersNamespace:                    s.config.ClustersNamespace,
+		BranchingReplicasNamespace:           s.config.BranchingReplicasNamespace,
 		BackupsBucket:                        s.config.BackupsBucket,
 		BackupsEndpoint:                      s.config.BackupsEndpoint,
 		PgBackRestWebIdentityRoleARN:         s.config.PgBackRestWebIdentityRoleARN,

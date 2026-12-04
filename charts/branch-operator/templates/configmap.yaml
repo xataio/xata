@@ -9,6 +9,7 @@ data:
   XATA_IMAGE_SECRETS: {{ .Values.config.branchOperator.imageSecrets | quote }}
   XATA_CLUSTERS_TOLERATIONS: {{ .Values.config.branchOperator.clustersTolerations | quote }}
   XATA_CLOUD_PROVIDER: {{ .Values.config.branchOperator.cloudProvider | quote }}
+  XATA_BRANCHING_REPLICAS_NAMESPACE: {{ .Values.config.branchOperator.branchingReplicasNamespace | quote }}
   {{- with .Values.config.branchOperator.pgbackrestWebIdentityRoleARN }}
   XATA_PGBACKREST_S3_WEB_IDENTITY_ROLE_ARN: {{ . | quote }}
   {{- end }}

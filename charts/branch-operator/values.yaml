@@ -13,6 +13,9 @@ config:
     cloudProvider: aws
     # Namespace of the CNPG Clusters and their instance pods.
     clustersNamespace: xata-clusters
+    # Namespace of the BranchingReplicas that the branching replica
+    # operator manages.
+    branchingReplicasNamespace: xata-branching-replicas
     # ARN of the IAM role that pgBackRest uses for Branches with
     # s3.keyType=web-id. If you set it, each Cluster gets the web identity
     # token volume and the AWS_ROLE_ARN environment variable.

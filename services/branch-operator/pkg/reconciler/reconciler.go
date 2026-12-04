@@ -55,6 +55,7 @@ type BranchReconciler struct {
 	Metrics                              *metrics.Metrics
 	Scheme                               *runtime.Scheme
 	ClustersNamespace                    string
+	BranchingReplicasNamespace           string
 	BackupsBucket                        string
 	BackupsEndpoint                      string
 	PgBackRestWebIdentityRoleARN         string
