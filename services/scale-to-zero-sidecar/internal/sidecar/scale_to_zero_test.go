@@ -4,10 +4,14 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net"
+	"os"
 	"syscall"
 	"testing"
 	"time"
 
+	"github.com/jackc/pgerrcode"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/stretchr/testify/require"
 	cnpgv1 "github.com/xataio/xata-cnpg/api/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
@@ -1083,6 +1087,49 @@ func TestScaleToZero_getScaleToZeroConfig(t *testing.T) {
 			stz := &scaleToZero{}
 			cfg := stz.getClusterScaleToZeroConfig(context.Background(), tc.cluster)
 			require.Equal(t, tc.wantCfg, cfg)
+		})
+	}
+}
+
+func Test_isPostgresUnavailable(t *testing.T) {
+	t.Parallel()
+
+	tests := map[string]struct {
+		err  error
+		want bool
+	}{
+		"nil error": {
+			err:  nil,
+			want: false,
+		},
+		"connection refused on the socket": {
+			err:  fmt.Errorf("query open connections: %w", &net.OpError{Op: "dial", Net: "unix", Err: os.NewSyscallError("connect", syscall.ECONNREFUSED)}),
+			want: true,
+		},
+		"socket file does not exist": {
+			err:  fmt.Errorf("query open connections: %w", &net.OpError{Op: "dial", Net: "unix", Err: os.NewSyscallError("connect", syscall.ENOENT)}),
+			want: true,
+		},
+		"database system is starting up": {
+			err:  fmt.Errorf("query open connections: %w", &pgconn.PgError{Code: pgerrcode.CannotConnectNow}),
+			want: true,
+		},
+		"authentication error": {
+			err:  fmt.Errorf("query open connections: %w", &pgconn.PgError{Code: pgerrcode.InvalidPassword}),
+			want: false,
+		},
+		"other error": {
+			err:  errors.New("oh noes"),
+			want: false,
+		},
+	}
+
+	for name, tc := range tests {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			got := isPostgresUnavailable(tc.err)
+			require.Equal(t, tc.want, got)
 		})
 	}
 }

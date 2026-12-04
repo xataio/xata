@@ -121,6 +121,12 @@ func (s *scaleToZero) Start(ctx context.Context) error {
 			}
 
 			isActive, err := s.isClusterActive(ctx, scaleToZeroConfig.inactivityMinutes)
+			if isPostgresUnavailable(err) {
+				// Postgres is down or restarting, for example after an OOM
+				// kill. The sidecar cannot fix that.
+				contextLogger.Warning("postgres is unavailable", "error", err.Error())
+				continue
+			}
 			if err != nil {
 				contextLogger.Error(err, "failed to check cluster activity")
 				continue
@@ -334,6 +340,16 @@ func (s *scaleToZero) pauseScheduledBackup(ctx context.Context) error {
 	}
 
 	return nil
+}
+
+// isPostgresUnavailable reports whether err means that the local Postgres does
+// not accept connections: nothing listens on the socket, the socket file does
+// not exist, or the server is starting up or shutting down.
+func isPostgresUnavailable(err error) bool {
+	var pgErr *pgconn.PgError
+	return errors.Is(err, syscall.ECONNREFUSED) ||
+		errors.Is(err, syscall.ENOENT) ||
+		(errors.As(err, &pgErr) && pgErr.Code == pgerrcode.CannotConnectNow)
 }
 
 // isPgAuthError checks if the error is a PostgreSQL authentication error by
