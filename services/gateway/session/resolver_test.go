@@ -75,6 +75,27 @@ func TestResolve(t *testing.T) {
 			wantEndpoint: session.EndpointRW,
 			wantBranch:   "deprecated",
 		},
+		"uppercase first letter": {
+			serverName:   "Branch1.example.com",
+			fallback:     session.EndpointRW,
+			wantAddr:     "branch-branch1-rw.test-namespace.svc.cluster.local.:5432",
+			wantEndpoint: session.EndpointRW,
+			wantBranch:   "branch1",
+		},
+		"mixed case branch, endpoint and domain": {
+			serverName:   "BrAnCh1-RO.Example.COM",
+			fallback:     session.EndpointRW,
+			wantAddr:     "branch-branch1-ro.test-namespace.svc.cluster.local.:5432",
+			wantEndpoint: session.EndpointRO,
+			wantBranch:   "branch1",
+		},
+		"uppercase deprecated marker": {
+			serverName:   "BRANCH1-DEPRECATED-R.example.com",
+			fallback:     session.EndpointRW,
+			wantAddr:     "branch-branch1-r.test-namespace.svc.cluster.local.:5432",
+			wantEndpoint: session.EndpointR,
+			wantBranch:   "branch1",
+		},
 	}
 
 	for name, test := range tests {

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net"
 	"net/netip"
+	"strings"
 	"sync"
 	"time"
 
@@ -156,7 +157,7 @@ func (f *Filter) updateRules(data map[string]IPFilteringConfig) {
 			prefixes = append(prefixes, prefix)
 		}
 
-		newRules[branchID] = &branchRules{
+		newRules[strings.ToLower(branchID)] = &branchRules{
 			enabled:  true,
 			prefixes: prefixes,
 		}
@@ -168,11 +169,13 @@ func (f *Filter) updateRules(data map[string]IPFilteringConfig) {
 }
 
 // IsAllowed checks if the given client address is allowed for the specified branch.
+// Branch IDs are matched case-insensitively: a branch without rules is allowed,
+// so a casing mismatch must not cause a lookup miss.
 func (f *Filter) IsAllowed(branchID string, clientAddr string) bool {
 	f.mu.RLock()
 	defer f.mu.RUnlock()
 
-	rules, exists := f.rules[branchID]
+	rules, exists := f.rules[strings.ToLower(branchID)]
 	if !exists || !rules.enabled {
 		return true
 	}

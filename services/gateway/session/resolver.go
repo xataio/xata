@@ -79,6 +79,12 @@ func (r *CNPGBranchResolver) Resolve(ctx context.Context, serverName, fallbackEn
 }
 
 func extractBranch(fullHostname string, knownEndpoints map[string]bool, fallbackEndpoint string) (string, string, bool, error) {
+	// Hostnames are case-insensitive (DNS resolves any casing to the same
+	// branch), but branch IDs are used as case-sensitive keys downstream,
+	// e.g. for IP filtering rules. Normalize so every casing of a hostname
+	// maps to the same branch ID.
+	fullHostname = strings.ToLower(fullHostname)
+
 	hostnamePart, _, found := strings.Cut(fullHostname, ".")
 	if !found || hostnamePart == "" {
 		return "", "", false, errMalformedHostname

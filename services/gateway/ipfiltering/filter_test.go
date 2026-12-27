@@ -93,6 +93,16 @@ func TestNewFilter_WithRules(t *testing.T) {
 			ip:       "1.2.3.4",
 			want:     false,
 		},
+		"denied IP with uppercase branch ID": {
+			branchID: "Branch-1",
+			ip:       "172.16.0.1",
+			want:     false,
+		},
+		"allowed IP with uppercase branch ID": {
+			branchID: "BRANCH-1",
+			ip:       "10.1.2.3",
+			want:     true,
+		},
 		"enabled with empty CIDR list denies all": {
 			branchID: "branch-4",
 			ip:       "1.2.3.4",
