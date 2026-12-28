@@ -7,6 +7,8 @@ import (
 	"time"
 
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
+	"k8s.io/apimachinery/pkg/util/wait"
+	"k8s.io/client-go/util/retry"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
 	v1 "k8s.io/api/core/v1"
@@ -17,11 +19,14 @@ const (
 	ConfigMapName = "ipfiltering"
 	// ConfigMapKey is the key in the ConfigMap storing the IP filtering JSON
 	ConfigMapKey = "ipfiltering.json"
-	// MaxRetries is the maximum number of retries for conflict resolution
-	MaxRetries = 3
-	// RetryDelay is the delay between retries
-	RetryDelay = 100 * time.Millisecond
 )
+
+// shortcut: handles about 50 simultaneous writers, store one key per branch when a cell needs more
+var updateBackoff = wait.Backoff{Steps: 12, Duration: 20 * time.Millisecond, Factor: 1.5, Jitter: 1}
+
+func isWriteConflict(err error) bool {
+	return apierrors.IsConflict(err) || apierrors.IsAlreadyExists(err)
+}
 
 // IPFilteringConfig represents the IP filtering configuration for a branch
 type IPFilteringConfig struct {
@@ -41,8 +46,7 @@ func DefaultIPFilteringConfig() IPFilteringConfig {
 // It creates the ConfigMap if it doesn't exist and handles concurrent updates with retries.
 // The ConfigMap stores all branch configs in a single JSON object under the key "ipfiltering.json".
 func SetBranchIPFiltering(ctx context.Context, kubeClient client.Client, namespace, branchID string, config IPFilteringConfig) error {
-	// Retry logic for handling conflicts
-	for attempt := range MaxRetries {
+	return retry.OnError(updateBackoff, isWriteConflict, func() error {
 		// Get the ConfigMap
 		configMap := &v1.ConfigMap{}
 		err := kubeClient.Get(ctx, client.ObjectKey{
@@ -94,11 +98,6 @@ func SetBranchIPFiltering(ctx context.Context, kubeClient client.Client, namespa
 		if configMap.UID == "" {
 			// ConfigMap doesn't exist, create it
 			if err := kubeClient.Create(ctx, configMap); err != nil {
-				if (apierrors.IsConflict(err) || apierrors.IsAlreadyExists(err)) && attempt < MaxRetries-1 {
-					// Retry on conflict or already exists (race condition)
-					time.Sleep(RetryDelay)
-					continue
-				}
 				return fmt.Errorf("creating ConfigMap: %w", err)
 			}
 			return nil
@@ -106,17 +105,10 @@ func SetBranchIPFiltering(ctx context.Context, kubeClient client.Client, namespa
 
 		// Update the ConfigMap
 		if err := kubeClient.Update(ctx, configMap); err != nil {
-			if apierrors.IsConflict(err) && attempt < MaxRetries-1 {
-				// Retry on conflict - will refetch in next iteration
-				time.Sleep(RetryDelay)
-				continue
-			}
 			return fmt.Errorf("updating ConfigMap: %w", err)
 		}
 		return nil
-	}
-
-	return fmt.Errorf("updating ConfigMap after %d retries", MaxRetries)
+	})
 }
 
 // SetBranchesIPFiltering sets the IP filtering configuration for multiple branches in the ConfigMap.
@@ -127,8 +119,7 @@ func SetBranchesIPFiltering(ctx context.Context, kubeClient client.Client, names
 		return nil // Nothing to do
 	}
 
-	// Retry logic for handling conflicts
-	for attempt := range MaxRetries {
+	return retry.OnError(updateBackoff, isWriteConflict, func() error {
 		// Get the ConfigMap
 		configMap := &v1.ConfigMap{}
 		err := kubeClient.Get(ctx, client.ObjectKey{
@@ -182,11 +173,6 @@ func SetBranchesIPFiltering(ctx context.Context, kubeClient client.Client, names
 		if configMap.UID == "" {
 			// ConfigMap doesn't exist, create it
 			if err := kubeClient.Create(ctx, configMap); err != nil {
-				if (apierrors.IsConflict(err) || apierrors.IsAlreadyExists(err)) && attempt < MaxRetries-1 {
-					// Retry on conflict or already exists (race condition)
-					time.Sleep(RetryDelay)
-					continue
-				}
 				return fmt.Errorf("creating ConfigMap: %w", err)
 			}
 			return nil
@@ -194,17 +180,10 @@ func SetBranchesIPFiltering(ctx context.Context, kubeClient client.Client, names
 
 		// Update the ConfigMap
 		if err := kubeClient.Update(ctx, configMap); err != nil {
-			if apierrors.IsConflict(err) && attempt < MaxRetries-1 {
-				// Retry on conflict - will refetch in next iteration
-				time.Sleep(RetryDelay)
-				continue
-			}
 			return fmt.Errorf("updating ConfigMap: %w", err)
 		}
 		return nil
-	}
-
-	return fmt.Errorf("updating ConfigMap after %d retries", MaxRetries)
+	})
 }
 
 // GetBranchIPFiltering retrieves the IP filtering configuration for a branch from the ConfigMap.
@@ -250,8 +229,7 @@ func GetBranchIPFiltering(ctx context.Context, kubeClient client.Client, namespa
 // DeleteBranchIPFiltering removes the IP filtering configuration entry for a branch from the ConfigMap.
 // It handles concurrent updates with retries and is idempotent (no error if entry doesn't exist).
 func DeleteBranchIPFiltering(ctx context.Context, kubeClient client.Client, namespace, branchID string) error {
-	// Retry logic for handling conflicts
-	for attempt := range MaxRetries {
+	return retry.OnError(updateBackoff, isWriteConflict, func() error {
 		// Get the ConfigMap
 		configMap := &v1.ConfigMap{}
 		err := kubeClient.Get(ctx, client.ObjectKey{
@@ -304,15 +282,8 @@ func DeleteBranchIPFiltering(ctx context.Context, kubeClient client.Client, name
 
 		// Update the ConfigMap
 		if err := kubeClient.Update(ctx, configMap); err != nil {
-			if apierrors.IsConflict(err) && attempt < MaxRetries-1 {
-				// Retry on conflict - will refetch in next iteration
-				time.Sleep(RetryDelay)
-				continue
-			}
 			return fmt.Errorf("updating ConfigMap: %w", err)
 		}
 		return nil
-	}
-
-	return fmt.Errorf("deleting branch entry from ConfigMap after %d retries", MaxRetries)
+	})
 }

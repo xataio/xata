@@ -3,6 +3,7 @@ package ipfiltering
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -12,6 +13,7 @@ import (
 	clientgoscheme "k8s.io/client-go/kubernetes/scheme"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
+	"sigs.k8s.io/controller-runtime/pkg/client/interceptor"
 )
 
 const testNamespace = "test-ns"
@@ -283,6 +285,85 @@ func TestDeleteBranchIPFiltering(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestConcurrentWrites(t *testing.T) {
+	config := IPFilteringConfig{Enabled: true, Allowed: []string{"10.0.0.0/8"}}
+
+	tests := map[string]struct {
+		write func(kubeClient client.Client) error
+		want  []string
+	}{
+		"set branch": {
+			write: func(kubeClient client.Client) error {
+				return SetBranchIPFiltering(context.Background(), kubeClient, testNamespace, "branch-2", config)
+			},
+			want: []string{"branch-1", "branch-2"},
+		},
+		"set branches": {
+			write: func(kubeClient client.Client) error {
+				return SetBranchesIPFiltering(context.Background(), kubeClient, testNamespace, []string{"branch-2", "branch-3"}, config)
+			},
+			want: []string{"branch-1", "branch-2", "branch-3"},
+		},
+		"delete branch": {
+			write: func(kubeClient client.Client) error {
+				return DeleteBranchIPFiltering(context.Background(), kubeClient, testNamespace, "branch-1")
+			},
+		},
+	}
+
+	for name, tc := range tests {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			want := map[string]IPFilteringConfig{}
+			for _, id := range tc.want {
+				want[id] = config
+			}
+			rivals := 0
+			kubeClient := fake.NewClientBuilder().
+				WithScheme(newScheme(t)).
+				WithObjects(newConfigMap(map[string]IPFilteringConfig{"branch-1": config})).
+				WithInterceptorFuncs(interceptor.Funcs{
+					Update: func(ctx context.Context, c client.WithWatch, obj client.Object, opts ...client.UpdateOption) error {
+						if rivals < 5 {
+							rivals++
+							rival := fmt.Sprintf("rival-%d", rivals)
+							require.NoError(t, SetBranchIPFiltering(ctx, c, testNamespace, rival, config))
+							want[rival] = config
+						}
+						return c.Update(ctx, obj, opts...)
+					},
+				}).
+				Build()
+
+			require.NoError(t, tc.write(kubeClient))
+			require.Equal(t, want, getStoredConfigs(t, kubeClient))
+		})
+	}
+}
+
+func TestSetWhileConfigMapIsCreated(t *testing.T) {
+	config := IPFilteringConfig{Enabled: true, Allowed: []string{"10.0.0.0/8"}}
+	created := false
+	kubeClient := fake.NewClientBuilder().
+		WithScheme(newScheme(t)).
+		WithInterceptorFuncs(interceptor.Funcs{
+			Create: func(ctx context.Context, c client.WithWatch, obj client.Object, opts ...client.CreateOption) error {
+				if !created {
+					created = true
+					rival := newConfigMap(map[string]IPFilteringConfig{"rival": config})
+					rival.ResourceVersion = ""
+					require.NoError(t, c.Create(ctx, rival))
+				}
+				return c.Create(ctx, obj, opts...)
+			},
+		}).
+		Build()
+
+	require.NoError(t, SetBranchIPFiltering(context.Background(), kubeClient, testNamespace, "branch-1", config))
+	require.Equal(t, map[string]IPFilteringConfig{"rival": config, "branch-1": config}, getStoredConfigs(t, kubeClient))
 }
 
 func TestSetThenGetRoundTrip(t *testing.T) {
