@@ -2066,6 +2066,12 @@ func TestCreateBranchDisabled(t *testing.T) {
 	assert.Equal(t, ErrorBranchCreationDisabled{}, err)
 }
 
+func expectCleanup(mockStore *mocks.ProjectsStore, mockClusters *protomocks.ClustersServiceClient, branchID string) {
+	mockStore.EXPECT().DescribeBranch(mock.Anything, apitest.TestOrganization, "project_id", branchID).Return(nil, store.ErrBranchNotFound{ID: branchID}).Once()
+	mockClusters.EXPECT().DeletePostgresCluster(mock.Anything, &clustersv1.DeletePostgresClusterRequest{Id: branchID}).Return(nil, nil).Once()
+	mockClusters.EXPECT().DeleteBranchIPFiltering(mock.Anything, &clustersv1.DeleteBranchIPFilteringRequest{BranchId: branchID}).Return(nil, nil).Once()
+}
+
 func TestRestoreFromBackup(t *testing.T) {
 	sourceBranchID := "source_branch_123"
 	refusedStatus, err := status.New(codes.FailedPrecondition, "restore source refused").
@@ -2309,6 +2315,7 @@ func TestRestoreFromBackup(t *testing.T) {
 					assert.Error(t, err)
 				}).Return(nil, notFoundErr).Once()
 				mockClusters.EXPECT().CreatePostgresCluster(mock.Anything, mock.Anything).Return(nil, notFoundErr).Once()
+				expectCleanup(mockStore, mockClusters, restoredBranch.ID)
 			},
 		},
 		{
@@ -2336,6 +2343,7 @@ func TestRestoreFromBackup(t *testing.T) {
 					assert.Error(t, err)
 				}).Return(nil, invalidArgErr).Once()
 				mockClusters.EXPECT().CreatePostgresCluster(mock.Anything, mock.Anything).Return(nil, invalidArgErr).Once()
+				expectCleanup(mockStore, mockClusters, restoredBranch.ID)
 			},
 		},
 		{
@@ -2363,6 +2371,7 @@ func TestRestoreFromBackup(t *testing.T) {
 					assert.Error(t, err)
 				}).Return(nil, refusedErr).Once()
 				mockClusters.EXPECT().CreatePostgresCluster(mock.Anything, mock.Anything).Return(nil, refusedErr).Once()
+				expectCleanup(mockStore, mockClusters, restoredBranch.ID)
 			},
 		},
 		{
@@ -2390,6 +2399,7 @@ func TestRestoreFromBackup(t *testing.T) {
 					assert.Error(t, err)
 				}).Return(nil, failedPreconditionErr).Once()
 				mockClusters.EXPECT().CreatePostgresCluster(mock.Anything, mock.Anything).Return(nil, failedPreconditionErr).Once()
+				expectCleanup(mockStore, mockClusters, restoredBranch.ID)
 			},
 		},
 		{
@@ -2417,6 +2427,7 @@ func TestRestoreFromBackup(t *testing.T) {
 					assert.Error(t, err)
 				}).Return(nil, internalErr).Once()
 				mockClusters.EXPECT().CreatePostgresCluster(mock.Anything, mock.Anything).Return(nil, internalErr).Once()
+				expectCleanup(mockStore, mockClusters, restoredBranch.ID)
 			},
 		},
 		{

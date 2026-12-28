@@ -1742,7 +1742,7 @@ func (s *handler) RestoreFromBackup(c echo.Context, organizationID spec.Organiza
 			}
 			defer client.Close()
 
-			branch, err := s.store.CreateBranch(ctx, organizationID, projectID, createClusterPayload.CellID, &store.CreateBranchConfiguration{
+			branch, err := cells.CreateBranch(ctx, s.store, s.cells, organizationID, projectID, createClusterPayload.CellID, &store.CreateBranchConfiguration{
 				Name:                  body.Name,
 				ParentID:              createClusterPayload.ParentID,
 				Description:           body.Description,

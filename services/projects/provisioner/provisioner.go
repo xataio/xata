@@ -142,7 +142,7 @@ func (p *BranchProvisioner) CreateBranch(ctx context.Context, projectID, organiz
 	}
 	defer client.Close()
 
-	branch, err := p.store.CreateBranch(ctx, organizationID, projectID, payload.CellID, &store.CreateBranchConfiguration{
+	branch, err := cells.CreateBranch(ctx, p.store, p.cells, organizationID, projectID, payload.CellID, &store.CreateBranchConfiguration{
 		Name:                  name,
 		ParentID:              payload.ParentID,
 		Description:           payload.Description,
