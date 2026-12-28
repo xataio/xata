@@ -1,7 +1,7 @@
 # PostgreSQL extensions available in each image offering
 # This file is automatically updated by a sync workflow from the postgres-images repo
 
-last_updated: "2026-11-30T14:11:37Z"
+last_updated: "2026-12-28T10:47:38Z"
 updated_by: workflow
 offerings:
   analytics:
@@ -84,7 +84,7 @@ offerings:
           docs_url: "https://github.com/citusdata/pg_cron"
           preload_required: true
         - name: hypopg
-          version: "1.4.5"
+          version: "1.4.6"
           description: "Hypothetical indexes for query planning"
           docs_url: "https://hypopg.readthedocs.io/"
           preload_required: false
@@ -111,14 +111,9 @@ offerings:
           docs_url: "https://www.postgresql.org/docs/current/pgprewarm.html"
           preload_required: true
         - name: postgis
-          version: "3.7.0"
+          version: "3.7.1"
           description: "PostGIS geometry and geography spatial types and functions"
           docs_url: "https://postgis.net/"
-          preload_required: false
-        - name: postgis_tiger_geocoder
-          version: "2025.2"
-          description: "PostGIS tiger geocoder and reverse geocoder"
-          docs_url: "https://postgis.net/docs/Extras.html#Tiger_Geocoder"
           preload_required: false
         - name: fuzzystrmatch
           version: "1.2"
@@ -146,7 +141,7 @@ offerings:
           docs_url: "https://github.com/reorg/pg_repack"
           preload_required: false
         - name: pgrouting
-          version: "4.0.3"
+          version: "4.1.0"
           description: "Routing functionality for PostGIS/PostgreSQL"
           docs_url: "https://docs.pgrouting.org/"
           preload_required: false
@@ -321,19 +316,19 @@ offerings:
           docs_url: "https://www.postgresql.org/docs/current/uuid-ossp.html"
           preload_required: false
         - name: postgis_raster
-          version: "3.7.0"
+          version: "3.7.1"
           description: "PostGIS raster extension"
           docs_url: "https://postgis.net/docs/RT_reference.html"
           preload_required: false
         - name: postgis_sfcgal
-          version: "3.7.0"
+          version: "3.7.1"
           description: "PostGIS SFCGAL support"
           docs_url: "https://postgis.net/docs/SFCGAL_User_Manual.html"
           preload_required: false
         - name: xatautils
-          version: "0.3.17"
+          version: "0.3.19"
           description: "Xata utilities (built from source)"
-          docs_url: "https://github.com/xataio/xata-utils"
+          docs_url: "https://github.com/ClickHouse/pgprivs"
           preload_required: true
         - name: pg_duckdb
           version: "1.1.0"
@@ -409,7 +404,7 @@ offerings:
           preload_required: false
           type: plugin
         - name: hypopg
-          version: "1.4.5"
+          version: "1.4.6"
           description: "Hypothetical indexes for query planning"
           docs_url: "https://hypopg.readthedocs.io/"
           preload_required: false
@@ -436,14 +431,9 @@ offerings:
           docs_url: "https://www.postgresql.org/docs/current/pgprewarm.html"
           preload_required: true
         - name: postgis
-          version: "3.7.0"
+          version: "3.7.1"
           description: "PostGIS geometry and geography spatial types and functions"
           docs_url: "https://postgis.net/"
-          preload_required: false
-        - name: postgis_tiger_geocoder
-          version: "2025.2"
-          description: "PostGIS tiger geocoder and reverse geocoder"
-          docs_url: "https://postgis.net/docs/Extras.html#Tiger_Geocoder"
           preload_required: false
         - name: fuzzystrmatch
           version: "1.2"
@@ -466,7 +456,7 @@ offerings:
           docs_url: "https://github.com/reorg/pg_repack"
           preload_required: false
         - name: pgrouting
-          version: "4.0.3"
+          version: "4.1.0"
           description: "Routing functionality for PostGIS/PostgreSQL"
           docs_url: "https://docs.pgrouting.org/"
           preload_required: false
@@ -636,12 +626,12 @@ offerings:
           docs_url: "https://www.postgresql.org/docs/current/uuid-ossp.html"
           preload_required: false
         - name: postgis_raster
-          version: "3.7.0"
+          version: "3.7.1"
           description: "PostGIS raster extension"
           docs_url: "https://postgis.net/docs/RT_reference.html"
           preload_required: false
         - name: postgis_sfcgal
-          version: "3.7.0"
+          version: "3.7.1"
           description: "PostGIS SFCGAL support"
           docs_url: "https://postgis.net/docs/SFCGAL_User_Manual.html"
           preload_required: false
@@ -666,9 +656,9 @@ offerings:
           docs_url: "https://github.com/pgpartman/pg_partman"
           preload_required: false
         - name: xatautils
-          version: "0.3.17"
+          version: "0.3.19"
           description: "Xata utilities (built from source)"
-          docs_url: "https://github.com/xataio/xata-utils"
+          docs_url: "https://github.com/ClickHouse/pgprivs"
           preload_required: true
         - name: pg_duckdb
           version: "1.1.0"
@@ -1395,7 +1385,7 @@ offerings:
           docs_url: "https://github.com/citusdata/pg_cron"
           preload_required: true
         - name: hypopg
-          version: "1.4.5"
+          version: "1.4.6"
           description: "Hypothetical indexes for query planning"
           docs_url: "https://hypopg.readthedocs.io/"
           preload_required: false
@@ -1422,14 +1412,9 @@ offerings:
           docs_url: "https://www.postgresql.org/docs/current/pgprewarm.html"
           preload_required: true
         - name: postgis
-          version: "3.7.0"
+          version: "3.7.1"
           description: "PostGIS geometry and geography spatial types and functions"
           docs_url: "https://postgis.net/"
-          preload_required: false
-        - name: postgis_tiger_geocoder
-          version: "2025.2"
-          description: "PostGIS tiger geocoder and reverse geocoder"
-          docs_url: "https://postgis.net/docs/Extras.html#Tiger_Geocoder"
           preload_required: false
         - name: fuzzystrmatch
           version: "1.2"
@@ -1457,7 +1442,7 @@ offerings:
           docs_url: "https://github.com/reorg/pg_repack"
           preload_required: false
         - name: pgrouting
-          version: "4.0.3"
+          version: "4.1.0"
           description: "Routing functionality for PostGIS/PostgreSQL"
           docs_url: "https://docs.pgrouting.org/"
           preload_required: false
@@ -1632,19 +1617,19 @@ offerings:
           docs_url: "https://www.postgresql.org/docs/current/uuid-ossp.html"
           preload_required: false
         - name: postgis_raster
-          version: "3.7.0"
+          version: "3.7.1"
           description: "PostGIS raster extension"
           docs_url: "https://postgis.net/docs/RT_reference.html"
           preload_required: false
         - name: postgis_sfcgal
-          version: "3.7.0"
+          version: "3.7.1"
           description: "PostGIS SFCGAL support"
           docs_url: "https://postgis.net/docs/SFCGAL_User_Manual.html"
           preload_required: false
         - name: xatautils
-          version: "0.3.17"
+          version: "0.3.19"
           description: "Xata utilities (built from source)"
-          docs_url: "https://github.com/xataio/xata-utils"
+          docs_url: "https://github.com/ClickHouse/pgprivs"
           preload_required: true
         - name: pg_stat_monitor
           version: "2.4"
@@ -1730,7 +1715,7 @@ offerings:
           docs_url: "https://github.com/citusdata/pg_cron"
           preload_required: true
         - name: hypopg
-          version: "1.4.5"
+          version: "1.4.6"
           description: "Hypothetical indexes for query planning"
           docs_url: "https://hypopg.readthedocs.io/"
           preload_required: false
@@ -1757,14 +1742,9 @@ offerings:
           docs_url: "https://www.postgresql.org/docs/current/pgprewarm.html"
           preload_required: true
         - name: postgis
-          version: "3.7.0"
+          version: "3.7.1"
           description: "PostGIS geometry and geography spatial types and functions"
           docs_url: "https://postgis.net/"
-          preload_required: false
-        - name: postgis_tiger_geocoder
-          version: "2025.2"
-          description: "PostGIS tiger geocoder and reverse geocoder"
-          docs_url: "https://postgis.net/docs/Extras.html#Tiger_Geocoder"
           preload_required: false
         - name: fuzzystrmatch
           version: "1.2"
@@ -1792,7 +1772,7 @@ offerings:
           docs_url: "https://github.com/reorg/pg_repack"
           preload_required: false
         - name: pgrouting
-          version: "4.0.3"
+          version: "4.1.0"
           description: "Routing functionality for PostGIS/PostgreSQL"
           docs_url: "https://docs.pgrouting.org/"
           preload_required: false
@@ -1967,19 +1947,19 @@ offerings:
           docs_url: "https://www.postgresql.org/docs/current/uuid-ossp.html"
           preload_required: false
         - name: postgis_raster
-          version: "3.7.0"
+          version: "3.7.1"
           description: "PostGIS raster extension"
           docs_url: "https://postgis.net/docs/RT_reference.html"
           preload_required: false
         - name: postgis_sfcgal
-          version: "3.7.0"
+          version: "3.7.1"
           description: "PostGIS SFCGAL support"
           docs_url: "https://postgis.net/docs/SFCGAL_User_Manual.html"
           preload_required: false
         - name: xatautils
-          version: "0.3.17"
+          version: "0.3.19"
           description: "Xata utilities (built from source)"
-          docs_url: "https://github.com/xataio/xata-utils"
+          docs_url: "https://github.com/ClickHouse/pgprivs"
           preload_required: true
         - name: pg_stat_monitor
           version: "2.4"
@@ -2055,7 +2035,7 @@ offerings:
           preload_required: false
           type: plugin
         - name: hypopg
-          version: "1.4.5"
+          version: "1.4.6"
           description: "Hypothetical indexes for query planning"
           docs_url: "https://hypopg.readthedocs.io/"
           preload_required: false
@@ -2082,14 +2062,9 @@ offerings:
           docs_url: "https://www.postgresql.org/docs/current/pgprewarm.html"
           preload_required: true
         - name: postgis
-          version: "3.7.0"
+          version: "3.7.1"
           description: "PostGIS geometry and geography spatial types and functions"
           docs_url: "https://postgis.net/"
-          preload_required: false
-        - name: postgis_tiger_geocoder
-          version: "2025.2"
-          description: "PostGIS tiger geocoder and reverse geocoder"
-          docs_url: "https://postgis.net/docs/Extras.html#Tiger_Geocoder"
           preload_required: false
         - name: fuzzystrmatch
           version: "1.2"
@@ -2112,7 +2087,7 @@ offerings:
           docs_url: "https://github.com/reorg/pg_repack"
           preload_required: false
         - name: pgrouting
-          version: "4.0.3"
+          version: "4.1.0"
           description: "Routing functionality for PostGIS/PostgreSQL"
           docs_url: "https://docs.pgrouting.org/"
           preload_required: false
@@ -2282,12 +2257,12 @@ offerings:
           docs_url: "https://www.postgresql.org/docs/current/uuid-ossp.html"
           preload_required: false
         - name: postgis_raster
-          version: "3.7.0"
+          version: "3.7.1"
           description: "PostGIS raster extension"
           docs_url: "https://postgis.net/docs/RT_reference.html"
           preload_required: false
         - name: postgis_sfcgal
-          version: "3.7.0"
+          version: "3.7.1"
           description: "PostGIS SFCGAL support"
           docs_url: "https://postgis.net/docs/SFCGAL_User_Manual.html"
           preload_required: false
@@ -2312,9 +2287,9 @@ offerings:
           docs_url: "https://github.com/pgpartman/pg_partman"
           preload_required: false
         - name: xatautils
-          version: "0.3.17"
+          version: "0.3.19"
           description: "Xata utilities (built from source)"
-          docs_url: "https://github.com/xataio/xata-utils"
+          docs_url: "https://github.com/ClickHouse/pgprivs"
           preload_required: true
         - name: pg_stat_monitor
           version: "2.4"
@@ -2390,7 +2365,7 @@ offerings:
           preload_required: false
           type: plugin
         - name: hypopg
-          version: "1.4.5"
+          version: "1.4.6"
           description: "Hypothetical indexes for query planning"
           docs_url: "https://hypopg.readthedocs.io/"
           preload_required: false
@@ -2417,14 +2392,9 @@ offerings:
           docs_url: "https://www.postgresql.org/docs/current/pgprewarm.html"
           preload_required: true
         - name: postgis
-          version: "3.7.0"
+          version: "3.7.1"
           description: "PostGIS geometry and geography spatial types and functions"
           docs_url: "https://postgis.net/"
-          preload_required: false
-        - name: postgis_tiger_geocoder
-          version: "2025.2"
-          description: "PostGIS tiger geocoder and reverse geocoder"
-          docs_url: "https://postgis.net/docs/Extras.html#Tiger_Geocoder"
           preload_required: false
         - name: fuzzystrmatch
           version: "1.2"
@@ -2447,7 +2417,7 @@ offerings:
           docs_url: "https://github.com/reorg/pg_repack"
           preload_required: false
         - name: pgrouting
-          version: "4.0.3"
+          version: "4.1.0"
           description: "Routing functionality for PostGIS/PostgreSQL"
           docs_url: "https://docs.pgrouting.org/"
           preload_required: false
@@ -2617,12 +2587,12 @@ offerings:
           docs_url: "https://www.postgresql.org/docs/current/uuid-ossp.html"
           preload_required: false
         - name: postgis_raster
-          version: "3.7.0"
+          version: "3.7.1"
           description: "PostGIS raster extension"
           docs_url: "https://postgis.net/docs/RT_reference.html"
           preload_required: false
         - name: postgis_sfcgal
-          version: "3.7.0"
+          version: "3.7.1"
           description: "PostGIS SFCGAL support"
           docs_url: "https://postgis.net/docs/SFCGAL_User_Manual.html"
           preload_required: false
@@ -2647,9 +2617,9 @@ offerings:
           docs_url: "https://github.com/pgpartman/pg_partman"
           preload_required: false
         - name: xatautils
-          version: "0.3.17"
+          version: "0.3.19"
           description: "Xata utilities (built from source)"
-          docs_url: "https://github.com/xataio/xata-utils"
+          docs_url: "https://github.com/ClickHouse/pgprivs"
           preload_required: true
         - name: pg_stat_monitor
           version: "2.4"
