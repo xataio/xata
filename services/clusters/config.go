@@ -13,7 +13,6 @@ const (
 )
 
 type Config struct {
-	KubeConfig                  string            `env:"KUBECONFIG" env-default:"" env-description:"path to the kube config file"`
 	ClustersNamespace           string            `env:"XATA_CLUSTERS_NAMESPACE" env-default:"xata-clusters" env-description:"namespace for creating the clusters"`
 	BranchingReplicasNamespace  string            `env:"XATA_BRANCHING_REPLICAS_NAMESPACE" env-default:"xata-branching-replicas" env-description:"namespace where the branching replica operator manages BranchingReplica resources"`
 	XataNamespace               string            `env:"XATA_NAMESPACE" env-default:"xata" env-description:"namespace for xata services"`
