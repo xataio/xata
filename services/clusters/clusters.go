@@ -102,13 +102,6 @@ func (c *ClustersService) ReadConfig(ctx context.Context) error {
 
 // Init implements service.Service.
 func (c *ClustersService) Init(ctx context.Context) error {
-	// Initialize CNPG connector
-	cnpgConnector, err := cnpg.NewConnector(c.config.KubeConfig)
-	if err != nil {
-		return fmt.Errorf("cannot init cnpg client: %w", err)
-	}
-	c.cnpgConnector = cnpgConnector
-
 	// Create a new scheme and register Branch CRs
 	scheme := runtime.NewScheme()
 	c.scheme = scheme
@@ -137,6 +130,7 @@ func (c *ClustersService) Init(ctx context.Context) error {
 		return fmt.Errorf("cannot init kubernetes client: %w", err)
 	}
 	c.kubeClient = kubeClient
+	c.cnpgConnector = &cnpg.DefaultConnector{KubernetesClient: kubeClient}
 
 	clusterCache, err := cache.New(restConfig, cache.Options{
 		Scheme:            scheme,
