@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"sync"
+	"time"
 
 	clustersv1 "xata/gen/proto/clusters/v1"
 	"xata/internal/grpc"
@@ -31,6 +32,8 @@ type CellClient interface {
 	clustersv1.ClustersServiceClient
 	Close() error
 }
+
+const cleanupTimeout = 10 * time.Second
 
 type cellsImpl struct {
 	store store.ProjectsStore
@@ -130,6 +133,30 @@ func ApplyProjectIPFiltering(ctx context.Context, client CellClient, branchID st
 	}
 
 	return nil
+}
+
+func CreateBranch(ctx context.Context, s store.ProjectsStore, c Cells, organizationID, projectID, cellID string, config *store.CreateBranchConfiguration, provisionFn func(*store.Branch, *store.Project) error) (*store.Branch, error) {
+	var attempted *store.Branch
+	branch, err := s.CreateBranch(ctx, organizationID, projectID, cellID, config, func(b *store.Branch, p *store.Project) error {
+		attempted = b
+		return provisionFn(b, p)
+	})
+	if err == nil || attempted == nil {
+		return branch, err
+	}
+
+	cleanupCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), cleanupTimeout)
+	defer cancel()
+
+	_, cleanupErr := s.DescribeBranch(cleanupCtx, organizationID, projectID, attempted.ID)
+	if _, ok := errors.AsType[store.ErrBranchNotFound](cleanupErr); ok {
+		cleanupErr = DeprovisionBranch(cleanupCtx, organizationID, c, attempted)
+	}
+	if cleanupErr != nil {
+		log.Ctx(ctx).Error().Err(cleanupErr).Msgf("Failed to clean up branch [%s] in cell [%s] after a failed create", attempted.ID, attempted.CellID)
+	}
+
+	return nil, err
 }
 
 func DeprovisionBranch(ctx context.Context, organizationID string, c Cells, b *store.Branch) error {

@@ -93,6 +93,7 @@ func TestBranchImageUnavailable(t *testing.T) {
 					return nil, provisionFn(&branch, &project)
 				}).Once()
 			mockClusters.EXPECT().CreatePostgresCluster(mock.Anything, mock.Anything).Return(nil, tc.cellErr).Once()
+			expectCleanup(mockStore, mockClusters, branch.ID)
 
 			c, _ := e.POST("/organizations/" + apitest.TestOrganization + "/projects/project_id/branches").
 				WithJSONBody(map[string]any{"name": branch.Name, "mode": "custom", "configuration": map[string]any{"image": testImage, "replicas": 0, "region": "region-id-1", "instanceType": "xata.micro"}}).Context()

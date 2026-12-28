@@ -86,6 +86,16 @@ func TestCreateBranch(t *testing.T) {
 			).Once()
 	}
 
+	expectCleanup := func(mockStore *storemocks.ProjectsStore, mockClusters *protomocks.ClustersServiceClient, branchID string) {
+		mockStore.EXPECT().DescribeBranch(mock.Anything, orgID, projectID, branchID).
+			Return(nil, store.ErrBranchNotFound{ID: branchID}).Once()
+		mockClusters.EXPECT().DeletePostgresCluster(mock.Anything, &clustersv1.DeletePostgresClusterRequest{Id: branchID}).
+			Return(nil, nil).Once()
+		mockClusters.EXPECT().DeleteBranchIPFiltering(mock.Anything, &clustersv1.DeleteBranchIPFilteringRequest{BranchId: branchID}).
+			Return(nil, nil).Once()
+	}
+	ipFilteringErr := status.Error(codes.Unknown, "ConfigMap conflict")
+
 	tests := map[string]struct {
 		payload    func() *ClusterServicePayload
 		branch     store.Branch
@@ -230,6 +240,20 @@ func TestCreateBranch(t *testing.T) {
 			},
 			wantErr: fmt.Errorf("branch already exists"),
 		},
+		"cluster is deleted when IP filtering fails": {
+			payload: basePayload,
+			branch:  mainBranch,
+			setupMocks: func(mockStore *storemocks.ProjectsStore, mockClusters *protomocks.ClustersServiceClient) {
+				mockStore.EXPECT().GetProject(mock.Anything, orgID, projectID).Return(project, nil).Once()
+				mockCreateBranch(mockStore, mainBranch, projectWithIPFiltering)
+				mockClusters.EXPECT().CreatePostgresCluster(mock.Anything, mock.Anything).
+					Return(&clustersv1.CreatePostgresClusterResponse{}, nil).Once()
+				mockClusters.EXPECT().SetBranchIPFiltering(mock.Anything, mock.Anything).
+					Return(nil, ipFilteringErr).Once()
+				expectCleanup(mockStore, mockClusters, mainBranch.ID)
+			},
+			wantErr: fmt.Errorf("set ip filtering for branch: %w", ipFilteringErr),
+		},
 		"NotFound with parent maps to ErrBranchNotFound": {
 			payload: func() *ClusterServicePayload {
 				p := basePayload()
@@ -242,6 +266,7 @@ func TestCreateBranch(t *testing.T) {
 				mockCreateBranch(mockStore, childBranch, project)
 				mockClusters.EXPECT().CreatePostgresCluster(mock.Anything, mock.Anything).
 					Return(nil, status.Error(codes.NotFound, "not found")).Once()
+				expectCleanup(mockStore, mockClusters, childBranch.ID)
 			},
 			wantErr: ErrBranchNotFound{BranchID: parentID},
 		},
@@ -253,6 +278,7 @@ func TestCreateBranch(t *testing.T) {
 				mockCreateBranch(mockStore, mainBranch, project)
 				mockClusters.EXPECT().CreatePostgresCluster(mock.Anything, mock.Anything).
 					Return(nil, status.Error(codes.InvalidArgument, "bad config")).Once()
+				expectCleanup(mockStore, mockClusters, mainBranch.ID)
 			},
 			wantErr: ErrInvalidConfiguration{Name: "test-branch", Message: "bad config"},
 		},
@@ -268,6 +294,7 @@ func TestCreateBranch(t *testing.T) {
 				mockCreateBranch(mockStore, childBranch, project)
 				mockClusters.EXPECT().CreatePostgresCluster(mock.Anything, mock.Anything).
 					Return(nil, status.Error(codes.FailedPrecondition, "unhealthy")).Once()
+				expectCleanup(mockStore, mockClusters, childBranch.ID)
 			},
 			wantErr: ErrParentBranchUnhealthy{ParentID: parentID},
 		},
@@ -279,6 +306,7 @@ func TestCreateBranch(t *testing.T) {
 				mockCreateBranch(mockStore, mainBranch, project)
 				mockClusters.EXPECT().CreatePostgresCluster(mock.Anything, mock.Anything).
 					Return(nil, imageUnavailableErr).Once()
+				expectCleanup(mockStore, mockClusters, mainBranch.ID)
 			},
 			wantErr: ErrImageUnavailable{Message: "Postgres 17 is not available in this cell"},
 		},
@@ -290,6 +318,7 @@ func TestCreateBranch(t *testing.T) {
 				mockCreateBranch(mockStore, mainBranch, project)
 				mockClusters.EXPECT().CreatePostgresCluster(mock.Anything, mock.Anything).
 					Return(nil, status.Error(codes.FailedPrecondition, "cell not configured")).Once()
+				expectCleanup(mockStore, mockClusters, mainBranch.ID)
 			},
 			wantErr: status.Error(codes.FailedPrecondition, "cell not configured"),
 		},
